@@ -48,8 +48,10 @@ const loa = {
     return ds.find(v => dung(v) && noi(v)) || ds.find(dung) || ds.find(noi) || ds[0];
   },
   tat() { this.ma++; if (this.co) speechSynthesis.cancel(); },
+  /* gọi ngay trong cú bấm: iPhone chỉ cho đọc nếu lần đầu đi thẳng từ cú bấm, mà hộp hỏi micro thì chen vào giữa */
+  moKhoa() { if (!this.co) return; this.tat(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'en-GB'; this.giu = u; speechSynthesis.speak(u); },
   /* đọc từ dòng `tu`, gọi `dong(i)` khi sang dòng mới và `xong()` khi hết */
-  doc(ds, vai, { tu = 0, toc = 1, dong = () => {}, xong = () => {} } = {}) {
+  doc(ds, vai, { tu = 0, toc = 1, dong = () => {}, xong = () => {}, chay = () => {} } = {}) {
     this.tat();
     const ma = this.ma, viec = [];
     ds.forEach(([ai, chu], i) => { if (i >= tu) (chu.match(/[^.?!]+[.?!]*\s*/g) || [chu]).forEach((c, k) => viec.push([i, ai, c.trim(), k])); });
@@ -63,7 +65,7 @@ const loa = {
       u.rate = toc; u.pitch = gioi === 'f' ? 1.08 : .92;
       let het = false; const sang = () => { if (het) return; het = true; clearTimeout(cho); setTimeout(tiep, k || !viec.length ? 120 : 200); };
       const cho = setTimeout(() => { if (ma === this.ma) { speechSynthesis.cancel(); sang(); } }, 5000 + chu.length * 160 / toc);
-      u.onend = u.onerror = sang; speechSynthesis.speak(u);
+      u.onstart = u.onboundary = chay; u.onend = u.onerror = sang; speechSynthesis.speak(u);
     };
     setTimeout(tiep, 80);
   },
@@ -74,11 +76,11 @@ if (loa.co) speechSynthesis.getVoices();
 const mic = {
   luong: null, may: null,
   async mo() { try { this.luong = await navigator.mediaDevices.getUserMedia({ audio: true }); return true; } catch { return false; } },
-  ghi(nhan) { if (!this.luong || !window.MediaRecorder) return; const m = []; this.may = new MediaRecorder(this.luong); this.may.ondataavailable = e => m.push(e.data); this.may.onstop = () => nhan(URL.createObjectURL(new Blob(m, { type: m[0] && m[0].type }))); this.may.start(); },
+  ghi(nhan) { if (!this.luong || !window.MediaRecorder) return; const m = []; this.may = new MediaRecorder(this.luong, { audioBitsPerSecond: 64000 }); const kieu = this.may.mimeType || ''; this.may.ondataavailable = e => m.push(e.data); this.may.onstop = () => { const b = new Blob(m, { type: (m[0] && m[0].type) || kieu }); nhan(URL.createObjectURL(b), b); }; this.may.start(); },
   dung() { if (this.may && this.may.state !== 'inactive') this.may.stop(); this.may = null; },
   dong() { this.dung(); if (this.luong) this.luong.getTracks().forEach(t => t.stop()); this.luong = null; },
 };
-function dungLuyen() { loa.tat(); mic.dong(); }
+function dungLuyen() { loa.tat(); mic.dong(); nhanChu.thoi(); }
 
 /* ───── Chấm ───── */
 const gon = s => { let t = dep(s).toLowerCase().replace(/[“”"]/g, '').replace(/\s+/g, ' ').trim().replace(/[.,;]+$/, ''); if (/\d/.test(t)) t = t.replace(/[£$,\s]/g, '').replace(/:/g, '.'); return t; };

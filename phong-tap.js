@@ -1,4 +1,4 @@
-/* Phòng tập: các bài 3–5 phút để làm nóng trước khi mở ielmate. Khung chung nằm ở đây, từng bài nằm trong tap-nghe.js, tap-doc.js, san-loi.js, dan-y.js.
+/* Phòng tập: các bài 3–5 phút để làm nóng trước khi mở ielmate. Khung chung nằm ở đây, từng bài nằm trong tap-nghe.js, tap-doc.js, san-loi.js, dan-y.js, phong-van.js.
    Trong NK: tap là các lượt đã tập [{ i, d, k: mã bài, n: số câu, dung, giay }]. nham là mức hay nhầm của từng thứ (0–8), càng cao càng ra nhiều.
    px là câu đã gặp ở kho có sẵn { mã: [đúng hay chưa, lúc nào] }. y là các dàn ý đã lưu. */
 const PHONG_TAP = {
@@ -6,6 +6,7 @@ const PHONG_TAP = {
   'ban-do': ['🗺️', 'Đi trên bản đồ', 'xanh', 4, 'Nghe chỉ đường rồi bấm vào điểm đến. Mỗi lần một bản đồ mới.', ['listening-map']],
   'phan-xa': ['⚡', 'Phản xạ Reading', 'vang', 3, 'Câu ngắn, trả lời ngay: FALSE hay NOT GIVEN, chữ nào làm câu sai, heading ôm cả đoạn hay chỉ một chi tiết.', ['reading-true-false-not-given', 'reading-matching-headings']],
   'dan-y': ['🧭', 'Dàn ý 5 phút', 'hong', 5, 'Một đề Task 2, năm phút, chỉ lập dàn ý. Ý hay được giữ trong kho ý theo chủ đề.', ['writing-task-2-dang-de', 'writing-task-2-inversion']],
+  'phong-van': ['🎙️', 'Phỏng vấn thử', 'la', 5, 'Trang hỏi, bạn trả lời, nó tự hỏi tiếp. Tập riêng Part 1, Part 3, hoặc cả buổi 11–14 phút.', ['speaking-part-1', 'speaking-part-3']],
   'san-loi': ['🔍', 'Săn lỗi ngữ pháp', 'hong', 4, 'Đoạn văn có vài lỗi giấu bên trong, có đoạn không có lỗi nào. Tìm và sửa như lúc soát bài.', ['writing-tieu-chi']],
 };
 const tapCua = note => Object.keys(PHONG_TAP).find(k => PHONG_TAP[k][5].includes(note));
@@ -46,11 +47,12 @@ function ketLuot(k, tua, phu, loi, lai, them = '') {
   $('#tap-lai').onclick = lai; $('#san').focus({ preventScroll: true }); scrollTo(0, 0);
 }
 
-const theTap = k => { const [icon, ten, , phut, mo] = PHONG_TAP[k], c = luotTap(k).slice(-1)[0], kq = c && (k === 'dan-y' ? `Lần cuối ${ngayDep(c.d)}` : `Lần cuối ${c.dung}/${c.n}, ${ngayDep(c.d)}`); return `<li><span class="icon" aria-hidden="true">${icon}</span><div><h3><a href="#/tap/${k}">${ten}</a></h3><p>${mo}</p><small>${phut} phút${kq ? ` · ${kq}` : ''}</small></div></li>`; };
+const theTap = k => { const [icon, ten, , phut, mo] = PHONG_TAP[k], c = luotTap(k).slice(-1)[0], kq = c && (k === 'dan-y' || k === 'phong-van' ? `Lần cuối ${ngayDep(c.d)}` : `Lần cuối ${c.dung}/${c.n}, ${ngayDep(c.d)}`); return `<li><span class="icon" aria-hidden="true">${icon}</span><div><h3><a href="#/tap/${k}">${ten}</a></h3><p>${mo}</p><small>${phut} phút${kq ? ` · ${kq}` : ''}</small></div></li>`; };
 const khuTap = () => `<section class="nk khu-tap"><h2><span class="son tim">Phòng tập</span></h2><p>Bài 3–5 phút, làm nóng trước khi mở đề ở ielmate.</p><ul class="cac-so">${Object.keys(PHONG_TAP).map(theTap).join('')}</ul></section>`;
 function trangTap(k = '', id = '') {
   if (k === 'kho-y') return trangKhoY(id);
-  const f = { 'nghe-so': tapNgheSo, 'ban-do': tapBanDo, 'phan-xa': tapPhanXa, 'dan-y': tapDanY, 'san-loi': tapSanLoi }[k]; if (f) return f(id);
+  if (k === 'ban-ghi') return trangGhi();
+  const f = { 'nghe-so': tapNgheSo, 'ban-do': tapBanDo, 'phan-xa': tapPhanXa, 'dan-y': tapDanY, 'san-loi': tapSanLoi, 'phong-van': tapPhongVan }[k]; if (f) return f(id);
   const n = NK.y.length;
-  main.innerHTML = `<div class="bl nk"><p class="ve"><a href="#/luyen-tap">← Luyện tập</a></p><header class="tua-luyen"><h1><span class="son tim">Phòng tập</span></h1><p>Bài 3–5 phút, làm nóng trước khi mở đề ở ielmate.</p></header><ul class="cac-so">${Object.keys(PHONG_TAP).map(theTap).join('')}</ul>${n ? `<p><a href="#/tap/kho-y">Mở kho ý (${n} dàn ý)</a></p>` : ''}</div>`;
+  main.innerHTML = `<div class="bl nk"><p class="ve"><a href="#/luyen-tap">← Luyện tập</a></p><header class="tua-luyen"><h1><span class="son tim">Phòng tập</span></h1><p>Bài 3–5 phút, làm nóng trước khi mở đề ở ielmate.</p></header><ul class="cac-so">${Object.keys(PHONG_TAP).map(theTap).join('')}</ul><p><a href="#/tap/ban-ghi">Nghe lại chính mình</a>${n ? ` · <a href="#/tap/kho-y">Kho ý (${n} dàn ý)</a>` : ''}</p></div>`;
 }

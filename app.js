@@ -144,7 +144,7 @@ function dieuHuong(e) {
   if (hop.open) hop.close();
   clearInterval(dongHo); dungLuyen();
   b ? trangBai(b) : l ? trangLuyen(l) : ds ? trangLuyenTap() : tap ? trangTap(...k.split('/').slice(1)) : nk ? trangNhatKy(...k.split('/').slice(1)) : trangChu();
-  const ten = b ? b.ten : l ? l.t : ds ? 'Luyện tập' : tap ? (PHONG_TAP[k.split('/')[1]] || [, k.includes('kho-y') ? 'Kho ý' : 'Phòng tập'])[1] : nk ? 'Nhật ký luyện đề' : '';
+  const ten = b ? b.ten : l ? l.t : ds ? 'Luyện tập' : tap ? (PHONG_TAP[k.split('/')[1]] || [, k.includes('kho-y') ? 'Kho ý' : k.includes('ban-ghi') ? 'Nghe lại chính mình' : 'Phòng tập'])[1] : nk ? 'Nhật ký luyện đề' : '';
   document.title = `${ten ? ten + ' | ' : ''}Sổ tay mẹo IELTS`;
   const o = b || (l && BAI.find(x => x.id === l.bai));
   document.querySelectorAll('.dau nav a, .dau .vao-luyen').forEach(a => a.toggleAttribute('aria-current', a.hash === `#/${o ? o.nhom : n || ds ? k : '-'}` || ((l || tap) && a.hash === '#/luyen-tap') || (nk && a.hash === '#/nhat-ky')));

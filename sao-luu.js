@@ -1,10 +1,10 @@
 /* Giữ dữ liệu: bản sao (tải, gửi sang máy khác, gộp), nhắc sao lưu, cài như app, tự cập nhật bản mới.
    Không có gì được gửi đi trừ khi người dùng tự bấm Gửi và tự chọn nơi nhận. */
-const BAN_DL = 5; // tăng khi đổi cấu trúc bản sao
+const BAN_DL = 6; // tăng khi đổi cấu trúc bản sao
 const KHOA_SAO = 'ielts-sao-luu', KHOA_CAI = 'ielts-an-cai';
 const docO = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, ghiO = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const laApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const coDuLieu = () => !!(NK.phien.length || NK.chuyen.length || NK.de.length || NK.cau.length || NK.pp.length || NK.sua.length || Object.keys(NK.on).length || NK.kh || NK.cd.luc || NK.tap.length || NK.y.length || Object.keys(NK.loi).length);
+const coDuLieu = () => !!(NK.phien.length || NK.chuyen.length || NK.de.length || NK.cau.length || NK.pp.length || NK.sua.length || Object.keys(NK.on).length || NK.kh || NK.cd.luc || NK.tap.length || NK.y.length || NK.diem || NK.mo.luc || Object.keys(NK.loi).length);
 
 /* Gọi sau mỗi lần lưu: đặt mốc tính ngày sao lưu và xin trình duyệt đừng tự dọn dữ liệu */
 let daXin = false;
@@ -42,7 +42,7 @@ function kiemBanSao(x) {
   Object.entries(x.nk.bl || {}).forEach(([id, b]) => { const y = noteCuaBl(id); if (!y || !b) return; const o = Object.fromEntries(Object.entries(b).filter(([l, n]) => hop(y, l) && so(n) > 0)); if (Object.keys(o).length) bl[id] = o; });
   Object.entries(x.luyen || {}).forEach(([k, v]) => { if (Array.isArray(v) && so(v[0]) !== null && so(v[1]) !== null) luyen[k] = [v[0], v[1]]; });
   Object.entries(x.nhap || {}).forEach(([k, v]) => { if (Array.isArray(v) && LUYEN.some(l => l.id === k && l.viet)) nhap[k] = v.slice(0, 12).map(s => String(s || '').slice(0, 20000)); });
-  const so3 = { ...kiemSo(x.nk, { so, la, mang }), ...kiemLich(x.nk, { so, la, mang }), ...kiemTap(x.nk, { so, la, mang }) };
+  const so3 = { ...kiemSo(x.nk, { so, la, mang }), ...kiemLich(x.nk, { so, la, mang }), ...kiemTap(x.nk, { so, la, mang }), ...kiemThi(x.nk, { so, la, mang }) };
   return { nk: { ...kiemChuyen(x.nk), ...so3, phien, loi, bl, xoa: mang(x.nk.xoa).map(String).filter(s => /^[a-z0-9]{1,30}$/.test(s)), thi: la(x.nk.thi) ? x.nk.thi : '' }, luyen, thuoc: mang(x.thuoc).filter(t => cuaNote(t)), nhap };
 }
 
@@ -75,7 +75,9 @@ function gopNK(a, b) {
   // Phòng tập: mức hay nhầm lấy bên tập sau cùng, câu đã gặp lấy lần gặp sau
   const cuoi = x => Math.max(0, ...x.tap.map(t => t.i)), tap = gop(a.tap, b.tap).sort((x, y) => x.i - y.i).slice(-400), nham = cuoi(b) > cuoi(a) ? b.nham : a.nham, px = { ...a.px }, y = gop(a.y, b.y).sort((p, q) => p.i - q.i);
   Object.entries(b.px).forEach(([k, v]) => { if (!px[k] || v[1] > px[k][1]) px[k] = v; });
-  return { phien, loi, bl, xoa, chuyen, de, noi, cau, pp, sua, on, cd, kh, ngayOn, tap, nham, px, y, tatKho: a.tatKho, thi: a.thi || b.thi };
+  // Ngày thi: điểm và câu mở lấy bên sửa sau. Việc chuẩn bị chỉ gộp khi hai bên cùng ngày thi
+  const thi = a.thi || b.thi, sauHon = (p, q) => !p || (q && (q.luc || 0) > (p.luc || 0)) ? q : p, cungThi = [a.cb, b.cb].filter(c => c.thi === thi && c.da.length), cb = { thi, da: [...new Set(cungThi.flatMap(c => c.da))].sort(), luc: Math.max(0, ...cungThi.map(c => c.luc || 0)) };
+  return { phien, loi, bl, xoa, chuyen, de, noi, cau, pp, sua, on, cd, kh, ngayOn, tap, nham, px, y, diem: sauHon(a.diem, b.diem), mo: sauHon(a.mo, b.mo), cb, tatKho: a.tatKho, thi };
 }
 /* Mục tiêu, lịch học và số thẻ ôn mỗi ngày trong bản sao */
 function kiemLich(nk, { so, la, mang }) {
@@ -85,9 +87,15 @@ function kiemLich(nk, { so, la, mang }) {
   const phan = p => p && KN[p.kn] && DANG[p.dang] && p.dang.startsWith(p.kn) && so(p.phut) > 0, kh = nk.kh && Array.isArray(nk.kh.ds) ? { luc: so(nk.kh.luc) || 0, xa: KN[nk.kh.xa] ? nk.kh.xa : '', ds: nk.kh.ds.filter(b => b && la(b.d)).slice(0, 60).map(b => ({ d: b.d, ...(b.xl ? { xl: true } : {}), phan: mang(b.phan).filter(phan).slice(0, 3).map(p => ({ kn: p.kn, dang: p.dang, phut: p.phut, k: ['ca', 'y'].includes(p.k) ? p.k : '' })) })) } : null;
   return { cd, kh, ngayOn };
 }
+/* Điểm thi thật, câu mở quen dùng, việc chuẩn bị trong bản sao */
+function kiemThi(nk, { so, la, mang }) {
+  const d = nk.diem, b = {}, mo = {}, m = nk.mo || {}, c = nk.cb || {}; if (d && d.b) Object.keys(KN).forEach(k => { const v = so(d.b[k]); if (v !== null && v >= 0 && v <= 9) b[k] = nuaBand(v); });
+  O_MO.forEach(([k]) => { if (typeof m[k] === 'string' && m[k]) mo[k] = m[k].slice(0, 200); }); if (so(m.luc)) mo.luc = m.luc;
+  return { diem: d && la(d.d) ? { d: d.d, b, may: d.may !== false, luc: so(d.luc) || 0 } : null, mo, cb: { thi: la(c.thi) ? c.thi : '', da: mang(c.da).filter(k => CHUAN_BI.some(x => x[0] === k)), luc: so(c.luc) || 0 } };
+}
 /* Phòng tập và kho ý trong bản sao */
 function kiemTap(nk, { so, la, mang }) {
-  const bai = /^(nghe-so|ban-do(-[123])?|phan-xa(-[abc])?|dan-y|san-loi)$/, px = {}, nham = {}, co = new Set([...Object.values(PX).flatMap(p => p[2].map(c => c.id)), ...KHO_SAN.map(c => c.id)]), chu = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const bai = /^(nghe-so|ban-do(-[123])?|phan-xa(-[abc])?|dan-y|san-loi|phong-van)$/, px = {}, nham = {}, co = new Set([...Object.values(PX).flatMap(p => p[2].map(c => c.id)), ...KHO_SAN.map(c => c.id), ...PV_1.map(t => 'v1-' + t[0]), ...PV_3.map(t => 'v3-' + t[0])]), chu = (v, n) => String(v == null ? '' : v).slice(0, n);
   const tap = mang(nk.tap).filter(t => t && so(t.i) && la(t.d) && bai.test(t.k) && so(t.n) !== null && so(t.dung) !== null).slice(-400).map(t => ({ i: t.i, d: t.d, k: t.k, n: t.n, dung: t.dung, giay: so(t.giay) || 0 }));
   Object.entries(nk.nham || {}).forEach(([k, v]) => { if (/^(n:1[3-9]|c:[A-Z]|gio:kem|l:(sdt|gia|ngay|gio|ma|ten)|v:(s|mt|th|be|ph|gt))$/.test(k) && so(v) > 0) nham[k] = Math.min(8, v); });
   Object.entries(nk.px || {}).forEach(([k, v]) => { if (co.has(k) && Array.isArray(v) && so(v[1]) !== null) px[k] = [v[0] ? 1 : 0, v[1]]; });
