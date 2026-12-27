@@ -2,6 +2,7 @@
    Màu dùng được: tim, hong, vang, xanh, la */
 const ul = (...a) => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const ok = (...a) => `<ul class="tick">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+const khong = (...a) => ok(...a).replace('tick', 'tick x');
 const so = (...a) => `<ol class="so">${a.map(x => `<li><span>${x}</span></li>`).join('')}</ol>`;
 const bang = (...r) => `<dl class="bang">${r.map(([m, a, ...b]) => `<div><dt class="${m}">${a}</dt><dd>${b.map(x => `<p>${x}</p>`).join('')}</dd></div>`).join('')}</dl>`;
 const chuoi = (...a) => `<ol class="chuoi">${a.map(([m, x]) => `<li class="${m}">${x}</li>`).join('')}</ol>`;
@@ -86,7 +87,7 @@ const BAI = [
     the('⭐', 'tim', 'Các mốc thường gặp', `<div class="doi">${hinh('moc', 'Bản đồ nhỏ có lối vào, cầu, hồ và nhà')}${ul('Entrance / You are here', 'Junction (ngã rẽ)', 'Bridge (cầu)', 'Lake (hồ)', 'Garden (vườn)', 'Café, building…')}</div>`),
   ],
   giua: { t: '5 quy tắc làm Map', phu: 'Nhớ đủ 5 điều này là yên tâm', buoc: [
-    { t: 'Đừng nhìn cả map, hãy nhìn đường nó đi', anh: 'duong', html: '<p>Chỉ làm 3 việc:</p>' + so('Tìm “You are here” / “Entrance”.', 'Xác định hướng bắt đầu.', 'Dùng bút (hoặc annotate) dò theo lời nói.'), nhan: '✨ Mẹo', vi: true, q: ['Có thể vẽ trực tiếp lên màn hình khi thi trên máy để không bỏ sót.'] },
+    { t: 'Đừng nhìn cả map, hãy nhìn đường nó đi', anh: 'duong', html: '<p>Chỉ làm 3 việc:</p>' + so('Tìm “You are here” / “Entrance”.', 'Xác định hướng bắt đầu.', 'Dùng bút hoặc chuột dò theo lời nói.'), nhan: '✨ Mẹo', vi: true, q: ['Thi trên máy: dò bằng con trỏ chuột, hoặc phác nhanh đường đi ra giấy nháp được phát.'] },
     { t: 'Left / Right là theo hướng người đang đi', html: `<div class="huong"><div><i aria-hidden="true">⬆️</i><b>Đi lên</b><span class="la">Left = bên trái bản đồ</span><span class="hong">Right = bên phải bản đồ</span></div><div><i aria-hidden="true">⬇️</i><b>Đi xuống</b><span class="la">Left = bên phải bản đồ</span><span class="hong">Right = bên trái bản đồ</span></div></div>`, nhan: '✨ Mẹo', vi: true, q: ['Tưởng tượng mình là người đang đi.', 'Hoặc xoay nghiêng bản đồ theo hướng đi.'] },
     { t: 'Chú ý “before” và “after”: bẫy rất dễ sai', html: hinh('cau', 'Con đường có quán café bên trái và cây cầu bên phải') + `<div class="bon"><p class="hong"><b lang="en">Just before the bridge</b>Chưa qua cầu (ở ngay trước cầu)</p><p class="la"><b lang="en">Just after the bridge</b>Đã qua cầu (ở ngay sau cầu)</p><p class="vang"><b lang="en">Opposite the café</b>Đối diện quán café</p><p class="xanh"><b lang="en">Beyond the café</b>Đi qua quán café rồi</p></div>` },
     { t: 'Nghe thấy địa điểm không có nghĩa là đáp án', html: `<blockquote lang="en">“The <mark>café</mark> is on your left, but keep walking until you reach the <mark>garden</mark>.”</blockquote><p class="sai"><b>❌ Sai: “café”</b> vì chỉ là mốc định hướng.</p><p class="dung"><b>✅ Đúng: “garden”</b> vì là nơi cần tới.</p>` },
