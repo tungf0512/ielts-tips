@@ -4,11 +4,11 @@
 const KHOA_NK = 'ielts-nhat-ky';
 /* phien: các buổi làm đề. loi: lỗi theo khóa `note:bước`, n là số câu sai khi làm đề, lt là số câu sai trong bài luyện, luc là lần sửa cuối.
    bl: số câu sai cao nhất ở từng bước của từng bài luyện (để làm lại không cộng trùng). xoa: mã các mục đã xóa (để gộp bản sao không làm chúng sống lại).
-   cau, pp, sua: câu sai, cặp paraphrase, câu sửa Writing tự lưu. on: lịch ôn của các thẻ đó, của cặp có sẵn và của note. tatKho: không trộn cặp có sẵn */
-const docNK = () => { let x = {}; try { x = JSON.parse(localStorage.getItem(KHOA_NK)) || {}; } catch {} return { phien: [], loi: {}, thi: '', bl: {}, xoa: [], chuyen: [], de: [], noi: {}, cau: [], pp: [], sua: [], on: {}, tatKho: false, ...x }; };
+   cau, pp, sua: câu sai, cặp paraphrase, câu sửa Writing tự lưu. on: lịch ôn của các thẻ đó, của cặp có sẵn và của note. tatKho: không trộn cặp có sẵn.
+   cd, kh: lựa chọn mục tiêu và lịch học, xem ke-hoach.js. ngayOn: { ngày: [số thẻ đã ôn, số thẻ nhớ] } */
+const docNK = () => { let x = {}; try { x = JSON.parse(localStorage.getItem(KHOA_NK)) || {}; } catch {} return { phien: [], loi: {}, thi: '', bl: {}, xoa: [], chuyen: [], de: [], noi: {}, cau: [], pp: [], sua: [], on: {}, tatKho: false, cd: { mt: {}, gt: false, ngay: [], gio: '20:00', phut: 60, luc: 0 }, kh: null, ngayOn: {}, ...x }; };
 let NK = docNK();
 const luuNK = () => { try { localStorage.setItem(KHOA_NK, JSON.stringify(NK)); } catch { return false; } giuDuLieu(); return true; };
-addEventListener('storage', e => { if (e.key === KHOA_NK) NK = docNK(); }); // tab khác vừa ghi thì lấy bản mới, để lần lưu sau không đè mất
 
 const IM = 'https://www.ielmate.com/vi';
 /* Mỗi note: [tên dạng, đường dẫn lọc sẵn ở ielmate, [[vướng ở bước i, lần sau làm gì]…] theo đúng thứ tự các bước của note] */
@@ -214,7 +214,7 @@ function khungNK(tab, tua, phu, ruot) {
 const chonDang = (ten, chon, kn) => `<select name="${ten}"><option value="">Chọn dạng</option>${Object.keys(KN).filter(k => !kn || k === kn).map(k => `<optgroup label="${KN[k][0]}">${Object.keys(DANG).filter(id => id.startsWith(k)).map(id => `<option value="${id}"${id === chon ? ' selected' : ''}>${DANG[id][0]}</option>`).join('')}</optgroup>`).join('')}</select>`;
 
 function trangNhatKy(k = '', id = '', id2 = '') {
-  ({ the: () => nkThe(id), phong: () => nkPhong(id), ghi: () => nkGhi(id), on: () => nkOn(id, id2), chuyen: () => nkChuyen(id), 'so-lieu': nkSoLieu }[k] || nkHomNay)();
+  ({ the: () => nkThe(id), phong: () => nkPhong(id), ghi: () => nkGhi(id), on: () => nkOn(id, id2), chuyen: () => nkChuyen(id), 'so-lieu': nkSoLieu, 'muc-tieu': nkMucTieu, tuan: () => nkTuan(id), 'tong-ket': () => nkTongKet(id) }[k] || nkHomNay)();
 }
 
 function nkHomNay() {
@@ -225,18 +225,22 @@ function nkHomNay() {
   // Xen kẽ: vừa luyện dạng yếu hôm nay hoặc hôm qua rồi thì chuyển sang kỹ năng bỏ lâu nhất
   const y = yeu[0] && yeu[0][1] >= 2 ? yeu[0][0] : '';
   const vuaLam = y && NK.phien.some(p => p.d >= ngay(-1) && p.loi.some(l => l[0] === y));
-  const muc = y && !vuaLam ? y : { listening: 'listening-section-1', reading: 'reading-true-false-not-given', writing: 'writing-task-2-dang-de', speaking: 'speaking-part-1' }[lau];
-  const vi = !NK.phien.length ? 'Chưa có dữ liệu, nên bắt đầu từ một dạng dễ. Ghi vài buổi là phần này sẽ chọn theo chỗ bạn yếu.' : muc === y ? `Dạng bạn sai nhiều nhất 3 tuần qua (${yeu[0][1]} câu).` : cuoi[lau] ? `Lâu rồi bạn chưa luyện ${KN[lau][0]} (lần cuối ${ngayDep(cuoi[lau])}).` : `Bạn chưa ghi buổi ${KN[lau][0]} nào.`;
+  // Có kế hoạch tuần thì đi theo phần đầu tiên chưa ghi của hôm nay
+  const buoi = buoiNgay(ngay()), phan = buoi && phanCon(buoi, nay);
+  const muc = phan ? phan.dang : y && !vuaLam ? y : { listening: 'listening-section-1', reading: 'reading-true-false-not-given', writing: 'writing-task-2-dang-de', speaking: 'speaking-part-1' }[lau];
+  const vi = phan ? `Theo kế hoạch hôm nay: ${buoi.phan.map(p => `${tenPhan(p)} (${p.phut} phút)`).join(', rồi ')}.` : !NK.phien.length ? 'Chưa có dữ liệu, nên bắt đầu từ một dạng dễ. Ghi vài buổi là phần này sẽ chọn theo chỗ bạn yếu.' : muc === y ? `Dạng bạn sai nhiều nhất 3 tuần qua (${yeu[0][1]} câu).` : cuoi[lau] ? `Lâu rồi bạn chưa luyện ${KN[lau][0]} (lần cuối ${ngayDep(cuoi[lau])}).` : `Bạn chưa ghi buổi ${KN[lau][0]} nào.`;
   const bai = baiNen(muc), viec = (i, xong, t, p, nut) => `<li class="${xong ? 'xong' : ''}"><span class="stt ${MAU[i]}">${xong ? '✓' : i + 1}</span><div><h3>${t}</h3><p>${p}</p>${nut ? `<p class="nut-nhom">${nut}</p>` : ''}</div></li>`;
   khungNK('', 'Hôm nay làm gì?', 'Luyện đề ở ielmate, còn ở đây giữ chiến thuật và lỗi sai của bạn.', `
   ${con >= 0 ? `<p class="rut">Còn <b>${con} ngày</b> tới ngày thi. ${con <= 14 ? `Giai đoạn này nên làm <a href="${IM}/exam-simulation" target="_blank" rel="noopener">bài thi 4 kỹ năng</a> trọn vẹn, và chỉ ôn lỗi cũ.` : con <= 45 ? 'Xen kẽ một bài full test mỗi tuần với luyện từng dạng.' : 'Còn đủ thời gian để luyện từng dạng cho chắc.'}</p>` : ''}
-  ${nhacSao()}
+  ${nhacSao()}${moiTongKet()}
+  ${buoi && buoi.xl ? '<p class="rut">Theo kế hoạch, hôm nay là buổi xem lại: Ôn 10 phút, làm lại vài <a href="#/nhat-ky/on/cau">câu sai</a>, rồi xem <a href="#/nhat-ky/tong-ket">tổng kết tuần</a>. Không cần làm đề mới.</p>' : buoi && !phan ? '<p class="rut">Bạn đã làm đủ các phần của kế hoạch hôm nay. Bên dưới là gợi ý nếu muốn học thêm.</p>' : NK.kh && !buoi && buoiKe() ? `<p class="rut">Hôm nay không có buổi trong kế hoạch, Ôn 10 phút là đủ. Buổi kế tiếp: ${tenNgay(buoiKe().d)}.</p>` : ''}
   <ol class="viec">
   ${viec(0, !on.n, on.n || !on.xong ? 'Ôn 10 phút' : 'Ôn xong rồi', loiOn10(on), nutOn10(on))}
   ${viec(1, false, `Khởi động: ${DANG[muc][0]}`, `${vi}${bai ? ` Làm nóng bằng bài “${bai.t}”, khoảng ${bai.phut} phút.` : ''}`, `${bai ? `<a class="nut trang nut-lien-ket" href="#/luyen/${bai.id}">Làm bài khởi động</a>` : ''}<a class="nut trang nut-lien-ket" href="#/nhat-ky/the/${muc}">Thẻ nhắc</a>`)}
-  ${DANG[muc][1] ? viec(2, false, 'Làm đề trên ielmate', 'Mở phòng làm đề bên cạnh để có mốc giờ và chỗ đánh dấu câu phân vân. Link ielmate đã lọc sẵn dạng này.', nutPhong(muc) + moIm(muc, 'Mở ielmate', 1)) : viec(2, false, 'Viết một lá thư', 'ielmate chưa có đề viết thư, nên dùng đề của bạn hoặc bài luyện ở đây. Bấm giờ 20 phút.', nutPhong(muc))}
+  ${DANG[muc][1] ? viec(2, false, phan && phan.k === 'y' ? 'Lập dàn ý Task 2' : 'Làm đề trên ielmate', phan && phan.k === 'y' ? 'Mở một đề Task 2 ở ielmate, chỉ lập dàn ý: quan điểm một câu, hai ý chính, mỗi ý một ví dụ.' : 'Mở phòng làm đề bên cạnh để có mốc giờ và chỗ đánh dấu câu phân vân. Link ielmate đã lọc sẵn dạng này.', nutPhong(phan ? phongPhan(phan) : muc) + (phan && phan.k === 'ca' ? `<a class="nut trang nut-lien-ket" href="${dePhan(phan)}" target="_blank" rel="noopener">Mở ielmate ↗</a>` : moIm(muc, 'Mở ielmate', 1))) : viec(2, false, 'Viết một lá thư', 'ielmate chưa có đề viết thư, nên dùng đề của bạn hoặc bài luyện ở đây. Bấm giờ 20 phút.', nutPhong(muc))}
   ${viec(3, nay.length > 0, nay.length ? `Đã ghi ${nay.length} buổi hôm nay` : 'Ghi kết quả', 'Mỗi câu sai chỉ cần chọn dạng và chỗ vướng. Khoảng 2 phút.', `<a class="nut${nay.length ? ' trang' : ''} nut-lien-ket" href="#/nhat-ky/ghi/${muc}">${nay.length ? 'Ghi thêm' : 'Ghi kết quả'}</a>`)}
   </ol>
+  <p><a href="#/nhat-ky/tuan">${NK.kh ? 'Xem kế hoạch tuần' : 'Lập kế hoạch tuần, có nhắc qua lịch điện thoại'}</a></p>
   <p class="ngay-thi"><label>Ngày thi của bạn (nếu có) <input type="date" id="thi" value="${sach(NK.thi)}"></label></p>
   <div id="cai"></div>
   <p class="ghi-chu">Nhật ký chỉ lưu trên trình duyệt này. Muốn chuyển sang máy khác thì vào <a href="#/nhat-ky/so-lieu">Tiến bộ</a> để gửi bản sao. Trang này làm riêng, không thuộc và không liên kết với ielmate.</p>`);
@@ -305,7 +309,7 @@ function nkGhi(id) {
     if ((dung === null) !== (tong === null)) return bao('Nhập cả số câu đúng và tổng số câu, hoặc để trống cả hai.');
     if (dung !== null && dung > tong) return bao('Số câu đúng đang lớn hơn tổng số câu.');
     if (!sai.length && dung === null && !(band && band.some(b => b !== null)) && !f.elements.de.value.trim()) return bao('Chưa có gì để lưu. Nhập tên đề, điểm hoặc một chỗ sai.');
-    const p = { i: Date.now(), d: ngay(), kn, de: f.elements.de.value.trim(), dung, tong, phut: so('phut'), band: band && band.every(b => b !== null) ? band : null, loi: sai };
+    const p = { i: Date.now(), d: ngay(), kn, de: f.elements.de.value.trim(), dung, tong, phut: so('phut'), band: band && band.every(b => b !== null) ? band : null, loi: sai, ...(DANG[id] && id.startsWith(kn) ? { dang: id } : {}) };
     if (ph && kn === ph.kn && ph.so && tong === ph.so && dung === ph.so - cs.size && (cham || dung === tong)) Object.assign(p, { pv: ph.pv, cs: [...cs].sort((a, b) => a - b) });
     NK.phien.push(p);
     sai.forEach(([d, l, n, g]) => themLoi(`${d}:${l}`, { n, de: p.de, ghi: g }));
@@ -329,7 +333,7 @@ function nkSoLieu() {
   const ds = [...NK.phien].sort((a, b) => a.i - b.i), tb = p => p.tong ? Math.round(p.dung / p.tong * 100) : p.band ? p.band.reduce((a, b) => a + b) / 4 : null;
   const hinh = Object.keys(KN).map(k => { const c = ds.filter(p => p.kn === k && tb(p) !== null).slice(-8), v = TIEU_CHI[k]; return c.length > 1 ? (v ? veDuong(`${KN[k][0]}: trung bình 4 tiêu chí`, c.map(p => ngayDep(p.d)), [['Band', c.map(tb)]], 9, 1) : veDuong(`${KN[k][0]}: % câu đúng`, c.map(p => ngayDep(p.d)), [['% đúng', c.map(tb)]], 100, 20, '%')).replace('<figcaption lang="en">', '<figcaption>') : ''; }).join('');
   const top = Object.entries(NK.loi).sort((a, b) => tongSai(b[1]) - tongSai(a[1])).slice(0, 6), max = top.length ? tongSai(top[0][1]) : 1;
-  khungNK('so-lieu', 'Tiến bộ', ds.length ? `${ds.length} buổi đã ghi, ${Object.values(NK.loi).filter(l => l.xong).length} lỗi đã nhớ chắc.` : 'Ghi buổi đầu tiên là phần này bắt đầu có số liệu.', `
+  khungNK('so-lieu', 'Tiến bộ', ds.length ? `${ds.length} buổi đã ghi, ${Object.values(NK.loi).filter(l => l.xong).length} lỗi đã nhớ chắc.` : 'Ghi buổi đầu tiên là phần này bắt đầu có số liệu.', `${baLoi()}
   ${top.length ? `<h2><span class="son hong">Chỗ bạn vướng nhiều nhất</span></h2><ul class="thanh">${top.map(([k, c]) => { const [id, l] = tachKhoa(k); return `<li><p><b>${layLy(id, l)[0]}</b> <a href="#/${id}">${DANG[id][0]}</a>${c.lt ? `<small>${c.n ? `trong đó ${c.lt} câu` : 'Đều'} từ bài luyện trên trang</small>` : ''}</p><span><i style="width:${tongSai(c) / max * 100}%"></i></span><b>${tongSai(c)}${c.xong ? ' ✓' : ''}</b></li>`; }).join('')}</ul>` : ''}
   ${thongKePhanVan(ds)}
   ${hinh ? `<h2><span class="son xanh">Điểm qua từng buổi</span></h2><div class="hinh-de luoi-hinh">${hinh}</div>` : ds.length ? '<p class="ghi-chu">Biểu đồ điểm hiện ra khi một kỹ năng có từ 2 buổi có điểm.</p>' : ''}

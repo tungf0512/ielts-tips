@@ -67,12 +67,13 @@ function nkPhong(id) {
     $('#bo-buoi').onclick = () => { boPhong(); nkPhong(id); };
     return;
   }
-  phongMo(DANG[id] ? id : '');
+  phongMo(DANG[id] ? id : '', KN[id] ? id : '');
 }
 
-function phongMo(id) {
-  let kn = id ? id.split('-')[0] : 'reading';
-  const kieuDau = () => /task-2|part-2|chien-thuat/.test(id) ? 1 : /part-3/.test(id) ? 2 : 0;
+/* ca: tên kỹ năng, khi mở thẳng kiểu làm cả bài */
+function phongMo(id, ca = '') {
+  let kn = ca || (id ? id.split('-')[0] : 'reading');
+  const kieuDau = () => ca && KIEU_PHONG[kn][1][1] === 40 ? 1 : /task-2|part-2|chien-thuat/.test(id) ? 1 : /part-3/.test(id) ? 2 : 0;
   khungNK('the', 'Phòng làm đề', 'Mở cạnh ielmate. Ở đây có mốc giờ, chỗ đánh dấu câu phân vân, và làm xong thì nhật ký đã điền sẵn.', `<form id="mo-phong" autocomplete="off">
   <div class="lua ngang" role="radiogroup" aria-label="Kỹ năng">${Object.keys(KN).map(k => `<label><input type="radio" name="kn" value="${k}"${k === kn ? ' checked' : ''}><span>${KN[k][0]}</span></label>`).join('')}</div>
   <div id="chon-kieu"></div>
@@ -96,7 +97,7 @@ function phongMo(id) {
     f.elements.dang.onchange = () => { veSo(); veIm(); };
   };
   ve();
-  f.querySelectorAll('[name=kn]').forEach(r => r.onchange = () => { kn = r.value; id = ''; ve(); });
+  f.querySelectorAll('[name=kn]').forEach(r => r.onchange = () => { kn = r.value; id = ''; ca = ''; ve(); });
   if ($('#tach')) $('#tach').onclick = () => { const v = f.elements.dang.value; window.open(location.pathname + location.search + '#/nhat-ky/phong' + (v ? '/' + v : ''), 'phong', 'width=430,height=760'); };
   f.onsubmit = e => {
     e.preventDefault(); const o = f.elements, so = o.so ? +o.so.value : 0;

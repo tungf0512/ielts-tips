@@ -11,6 +11,7 @@ const denLuot = k => { const c = lichThe(k); return !c || (!c.xong && c.han <= n
 /* Ghi kết quả một lần ôn. Ôn sớm mà nhớ thì giữ nguyên lịch, quên thì lúc nào cũng về mốc đầu */
 function ghiOn(k, nho) {
   const [l, id] = tachThe(k), c = lichThe(k) || (NK.on[k] = { bac: 0, han: ngay(), q: 0 }), toi = c.han <= ngay();
+  const n = NK.ngayOn[ngay()] || [0, 0]; NK.ngayOn[ngay()] = [n[0] + 1, n[1] + !!nho];
   c.luc = Date.now(); if (l !== 'loi' && !c.m) c.m = ngay();
   if (!nho) { c.bac = 0; c.han = ngay(1); c.q = (c.q || 0) + 1; delete c.xong; }
   else if (toi && !c.xong) { c.bac++; if (c.bac >= KHOANG.length) c.xong = true; else c.han = ngay(KHOANG[c.bac]); }
@@ -68,7 +69,7 @@ function chayThe({ ds, tua, phu, dung = () => false, sau = () => {}, lui = () =>
     const lat = () => {
       const s = t.sau(), o = $('#mat-sau'); o.innerHTML = s.html; o.hidden = false;
       $('#nut-on').innerHTML = `<button type="button" class="nut${s.dung === false ? ' trang' : ''}" id="nho">${t.nho || 'Mình nhớ đúng'}</button><button type="button" class="nut${s.dung === false ? '' : ' trang'}" id="quen">${t.quen || 'Chưa nhớ'}</button>`;
-      const cham = nho => { const c = lichThe(k), cu = [c && JSON.stringify(c), thuoc.has(id)]; ghiOn(k, nho); ds.shift(); truoc = () => traThe(k, cu, () => { ds.unshift(k); lui(nho); }); sau(k, nho); ve(true); };
+      const cham = nho => { const c = lichThe(k), cu = [c && JSON.stringify(c), thuoc.has(id), JSON.stringify(NK.ngayOn)]; ghiOn(k, nho); ds.shift(); truoc = () => traThe(k, cu, () => { ds.unshift(k); lui(nho); }); sau(k, nho); ve(true); };
       $('#nho').onclick = () => cham(true); $('#quen').onclick = () => cham(false);
       $(s.dung === false ? '#quen' : '#nho').focus({ preventScroll: true });
     };
@@ -79,7 +80,8 @@ function chayThe({ ds, tua, phu, dung = () => false, sau = () => {}, lui = () =>
   };
   ve();
 }
-function traThe(k, [c, th], tiep) {
+function traThe(k, [c, th, no], tiep) {
+  NK.ngayOn = JSON.parse(no);
   const [l, id] = tachThe(k), o = l === 'loi' ? NK.loi : NK.on, kh = l === 'loi' ? id : k;
   if (c) o[kh] = JSON.parse(c); else delete o[kh];
   if (l === 'note') { th ? thuoc.add(id) : thuoc.delete(id); luu(); }
