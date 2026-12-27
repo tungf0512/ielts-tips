@@ -25,13 +25,14 @@ function trangChu() {
   const the = b => `<li><a class="note ${b.mau}" href="#/${b.id}">
     <span class="note-hinh"><img src="img/ve/${b.anh}.webp" alt=""></span>
     <strong>${b.ten}</strong><span>${b.tom}</span>
-    ${thuoc.has(b.id) ? '<em>Đã thuộc ✓</em>' : ''}</a></li>`;
+    ${LUYEN.some(x => x.bai === b.id) ? `<span class="sl">🧩 ${LUYEN.filter(x => x.bai === b.id).length} bài luyện</span>` : ''}${thuoc.has(b.id) ? '<em>Đã thuộc ✓</em>' : ''}</a></li>`;
   main.innerHTML = `
   <section class="mo-dau">
     <div>
       <h1><span class="son tim">Sổ tay</span> <span class="son vang">mẹo IELTS</span></h1>
       <p>${BAI.length} tờ note nhỏ xinh cho đủ 4 kỹ năng. Mỗi tờ là một công thức làm bài, đọc vài phút là nắm được.</p>
       <p class="tien-do"><progress max="${BAI.length}" value="${thuoc.size}" aria-label="Số bài đã thuộc"></progress> Đã thuộc ${thuoc.size}/${BAI.length} bài</p>
+      <p><a class="nut nut-lien-ket" href="#/luyen-tap">Vào luyện tập, ${LUYEN.length} bài</a></p>
     </div>
     <img src="img/ve/hoc.webp" alt="Bạn nữ đeo tai nghe đang ghi chép" width="252" height="158">
   </section>
@@ -54,6 +55,7 @@ function trangBai(b) {
     <div class="cot">${b.phai.map(veThe).join('')}</div>
   </div>
   ${b.luyen || b.quiz || b.dongho ? '<section class="the luyen" id="luyen"></section>' : ''}
+  ${ganLuyen(b)}
   ${b.nguon ? `<details class="nguon"><summary>Nguồn tham khảo</summary><ul>${b.nguon.map(k => `<li><a href="${NGUON[k][1]}" target="_blank" rel="noopener">${NGUON[k][0]}</a></li>`).join('')}</ul></details>` : ''}
   <nav class="ke" aria-label="Bài khác">${tr ? `<a href="#/${tr.id}">← ${tr.ten}</a>` : '<span></span>'}${sau ? `<a href="#/${sau.id}">${sau.ten} →</a>` : '<a href="#/">Về trang đầu</a>'}</nav>
   </article>`;
@@ -138,12 +140,14 @@ function bamGio(o, de) {
 
 function dieuHuong(e) {
   if (location.hash === '#noi-dung') return;
-  const k = location.hash.replace(/^#\/?/, ''), b = BAI.find(x => x.id === k), n = NHOM.find(x => x[0] === k);
+  const k = location.hash.replace(/^#\/?/, ''), b = BAI.find(x => x.id === k), l = LUYEN.find(x => 'luyen/' + x.id === k), ds = k === 'luyen-tap', n = NHOM.find(x => x[0] === k);
   if (hop.open) hop.close();
-  clearInterval(dongHo);
-  b ? trangBai(b) : trangChu();
-  document.title = b ? `${b.ten} | Sổ tay mẹo IELTS` : 'Sổ tay mẹo IELTS';
-  document.querySelectorAll('.dau nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === `#/${b ? b.nhom : n ? k : '-'}`));
+  clearInterval(dongHo); dungLuyen();
+  b ? trangBai(b) : l ? trangLuyen(l) : ds ? trangLuyenTap() : trangChu();
+  const ten = b ? b.ten : l ? l.t : ds ? 'Luyện tập' : '';
+  document.title = `${ten ? ten + ' | ' : ''}Sổ tay mẹo IELTS`;
+  const o = b || (l && BAI.find(x => x.id === l.bai));
+  document.querySelectorAll('.dau nav a, .dau .vao-luyen').forEach(a => a.toggleAttribute('aria-current', a.hash === `#/${o ? o.nhom : n || ds ? k : '-'}` || (l && a.hash === '#/luyen-tap')));
   if (n) $('#' + k).scrollIntoView(); else scrollTo(0, 0);
   if (e) main.focus({ preventScroll: true });
 }
