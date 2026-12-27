@@ -139,7 +139,7 @@ function tapBanDo() {
       }
       const m = sinhBanDo(muc), vai = giongMoi(); let xong = false;
       san(`${thanhCau(i, 5, 'Bản đồ')}<p class="nut-nhom"><button type="button" class="nut" id="nghe-o">Nghe lại</button></p><figure class="ban-do khung-bd">${veBanDoTap(m)}</figure><div class="kq-tap" role="status"></div><p class="nut-nhom" id="tiep-o" hidden><button class="nut" id="tiep">${i < 4 ? 'Bản đồ tiếp' : 'Xem kết quả'}</button></p>`);
-      const nghe = () => loa.doc([['A', m.noi]], vai, { toc: .92 }); $('#nghe-o').onclick = nghe; nghe();
+      const nghe = () => loa.doc([['A', m.noi]], vai, { toc: .92 }); $('#nghe-o').onclick = nghe; nghe(); $('.khung-bd').scrollIntoView({ block: 'nearest' }); // thấy cả điểm Entrance ngay từ đầu
       const chon = g => {
         if (xong) return; xong = true; const c = g.dataset.c, d = c === m.dap; if (d) dung++; else { const b = buocBanDo(m, c); sai[b] = (sai[b] || 0) + 1; }
         document.querySelectorAll('.o-chon').forEach(x => { x.removeAttribute('tabindex'); x.classList.toggle('dung', x.dataset.c === m.dap); x.classList.toggle('sai', x === g && !d); });
