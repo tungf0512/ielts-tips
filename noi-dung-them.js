@@ -20,7 +20,7 @@ const NGUON = {
   bcd: ['British Council: cách chấm điểm', 'https://takeielts.britishcouncil.org/results/how-is-ielts-assessed'],
   idl: ['IDP: IELTS Focus Listening', 'https://info.ielts.idp.com/rs/561-EIU-022/images/IELTS%20Focus%20-%20Listening%20-%20Student%20Updated.pdf'],
   idr: ['IDP: IELTS Focus Reading', 'https://info.ielts.idp.com/rs/561-EIU-022/images/IELTSFocus-AcademicReading-StudentBook.pdf'],
-  vn: ['ECE: Việt Nam dừng thi giấy từ 29/03/2025', 'https://ece.edu.vn/en/ielts-to-discontinue-paper-based-testing-starting-march-29/'],
+  vn: ['British Council Việt Nam: chuyển hẳn sang thi máy', 'https://www.britishcouncil.vn/en/about/press/all-ielts-tests-viet-nam-will-be-delivered-computer-after-29-march-2025'],
   may: ['IDP Việt Nam: thi trên máy', 'https://ielts.idp.com/vietnam/about/news-and-articles/article-get-familiar-ielts-on-computer/en-gb'],
 };
 
@@ -33,7 +33,7 @@ BAI.push(
   nguon: ['l', 'r', 'w', 's', 'bcd', 'faq', 'idl', 'vn', 'may'],
   trai: [
     the('🧮', 'tim', 'Overall tính thế nào?', '<p>Lấy trung bình 4 kỹ năng rồi làm tròn tới <mark>nửa band gần nhất</mark>.</p>' + bang(['xanh', '6.125', 'Overall 6.0'], ['la', '6.25', 'Overall 6.5'], ['vang', '3.875', 'Overall 4.0'])),
-    the('💻', 'tim', 'Thi trên máy', ul('Tại Việt Nam, IELTS chuyển hẳn sang thi máy từ 29/03/2025.', 'Có công cụ highlight và ghi chú trên màn hình, và được phát giấy bút nháp.', 'Listening trên máy có <b>2 phút</b> cuối để kiểm tra, không có 10 phút chép đáp án như thi giấy.', 'Lịch và hình thức thi có thể đổi, nên hỏi lại nơi bạn đăng ký.')),
+    the('💻', 'tim', 'Thi trên máy', ul('Tại Việt Nam, IELTS chuyển hẳn sang thi máy sau ngày 29/03/2025.', 'Có công cụ highlight và ghi chú trên màn hình, và được phát giấy bút nháp.', 'Listening trên máy có <b>2 phút</b> cuối để kiểm tra, không có 10 phút chép đáp án như thi giấy.', 'Lịch và hình thức thi có thể đổi, nên hỏi lại nơi bạn đăng ký.')),
   ],
   giua: { t: '4 kỹ năng', phu: 'Academic. Listening và Speaking giống hệt bản General Training', nhan: 'Nhớ nhanh', buoc: [
     { t: 'Listening', en: 'khoảng 30 phút', y: ['4 phần, mỗi phần 10 câu, tổng 40 câu.', 'Phần 1–2 là đời sống, phần 3–4 là học thuật.', 'Câu hỏi theo đúng thứ tự băng.'], vi: true, q: ['Chỉ nghe <b>1 lần</b>.', 'Có giọng Anh, Úc, New Zealand, Bắc Mỹ.'] },
