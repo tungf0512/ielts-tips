@@ -16,7 +16,7 @@
 
 Xem thử trên máy: `python3 -m http.server` rồi mở http://localhost:8000
 
-Trang web chạy từ nhánh `gh-pages`. Trước khi commit, chạy hai lệnh này. Lệnh đầu ghi mã phiên bản vào `index.html` và `sw.js` để máy người xem tự lấy bản mới, lệnh sau kiểm tra cả trang trong Chrome ẩn (khoảng nửa phút, cần Node 22 trở lên và Google Chrome):
+Trang web chạy từ nhánh `gh-pages`. Trước khi commit, chạy hai lệnh này. Lệnh đầu ghi mã phiên bản vào `index.html` và `sw.js` để máy người xem tự lấy bản mới, lệnh sau kiểm tra cả trang trong Chrome ẩn (dưới nửa phút, cần Node 22 trở lên và Google Chrome):
 
 ```bash
 node cong-cu/dong-goi.js
