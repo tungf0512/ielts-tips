@@ -8,12 +8,25 @@
 - Đề và lời giải: `bai-luyen/nghe.js`, `doc.js`, `viet.js`, `noi.js` và đợt 2 trong các file `*2.js`
 - Nhật ký luyện đề (thẻ nhắc, ghi câu sai, ôn lỗi, tiến bộ, link lọc sẵn sang ielmate): `dong-hanh.js`. Dữ liệu chỉ lưu trên trình duyệt người dùng.
 - Kho chuyện Speaking Part 2 (soạn chuyện bằng từ khóa, 31 đề kèm cách bẻ lái, nói thử có ghi âm): `kho-chuyen.js`
+- Phòng làm đề (đồng hồ chia mốc, đánh dấu câu phân vân, điền sẵn form ghi câu sai): `phong-de.js`
+- Bản sao, gộp dữ liệu hai máy, nhắc sao lưu, cài như app: `sao-luu.js`. Chạy khi mất mạng: `sw.js`, `manifest.webmanifest`
 - Giao diện: `style.css`
+- Đóng gói phiên bản: `cong-cu/dong-goi.js`. Kiểm tra tự động: `kiem-tra/chay.js`
 - Ảnh gốc: `img/goc/`, hình minh họa: `img/ve/`
 
 Xem thử trên máy: `python3 -m http.server` rồi mở http://localhost:8000
 
-Trang web chạy từ nhánh `gh-pages`. Khi sửa file `.js` hoặc `.css`, tăng số `?v=` trong `index.html` để máy người xem lấy bản mới. Sau khi commit trên `main`, đẩy cả hai nhánh để trang tự cập nhật:
+Trang web chạy từ nhánh `gh-pages`. Trước khi commit, chạy hai lệnh này. Lệnh đầu ghi mã phiên bản vào `index.html` và `sw.js` để máy người xem tự lấy bản mới, lệnh sau kiểm tra cả trang trong Chrome ẩn (khoảng nửa phút, cần Node 22 trở lên và Google Chrome):
+
+```bash
+node cong-cu/dong-goi.js
+```
+
+```bash
+node kiem-tra/chay.js
+```
+
+Muốn thử phần chạy khi mất mạng trên máy mình thì thêm `?sw` vào địa chỉ. Sau khi commit trên `main`, đẩy cả hai nhánh để trang tự cập nhật:
 
 ```bash
 git push origin main main:gh-pages

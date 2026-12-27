@@ -170,7 +170,7 @@ function nkChuyen(id) {
   <form id="them-de"><label>Gặp đề lạ khi luyện ở ielmate? Dán vào đây để tập bẻ chuyện<textarea name="t" rows="3" maxlength="500" lang="en" placeholder="Describe …"></textarea></label><p class="nut-nhom"><button class="nut trang">Thêm đề</button></p></form>
   <p class="ghi-chu">Chuyện của bạn chỉ lưu trên trình duyệt này, nên nhớ <a href="#/nhat-ky/so-lieu">tải bản sao</a>. Chỉ soạn từ khóa, đừng viết rồi học thuộc: giám khảo nhận ra bài học thuộc, và bài đó khó khớp với đề.</p>`);
   if ($('#boc')) $('#boc').onclick = () => { location.hash = '#/nhat-ky/chuyen/de-' + bocDe(); };
-  document.querySelectorAll('[data-de]').forEach(b => b.onclick = () => { if (!b.dataset.chac) { b.dataset.chac = 1; b.textContent = 'Xóa?'; return; } NK.de = NK.de.filter(x => x.i !== b.dataset.de); delete NK.noi[b.dataset.de]; luuNK(); nkChuyen(''); });
+  document.querySelectorAll('[data-de]').forEach(b => b.onclick = () => { if (!b.dataset.chac) { b.dataset.chac = 1; b.textContent = 'Xóa?'; return; } NK.de = NK.de.filter(x => x.i !== b.dataset.de); delete NK.noi[b.dataset.de]; NK.xoa.push(b.dataset.de); luuNK(); nkChuyen(''); });
   $('#them-de').onsubmit = e => { e.preventDefault(); const t = e.target.elements.t.value.trim(); if (!t) return e.target.elements.t.focus(); const i = 'r' + Date.now(); NK.de.push({ i, t }); luuNK(); location.hash = '#/nhat-ky/chuyen/de-' + i; };
 }
 
@@ -187,12 +187,12 @@ function soanChuyen(c) {
   f.onsubmit = e => {
     e.preventDefault(); const v = doc();
     if (!v.ten || !v.db) { $('.bao', f).textContent = !v.ten ? 'Đặt cho chuyện một tên ngắn đã nhé.' : 'Phần diễn biến đang trống. Ghi ít nhất 3 mốc, đây là phần giúp bạn nói đủ giờ.'; return f.elements[v.ten ? 'db' : 'ten'].focus(); }
-    const moi = { i: c.i || Date.now(), loai: c.loai, ...v };
+    const moi = { i: c.i || Date.now(), loai: c.loai, ...v, luc: Date.now() };
     NK.chuyen = c.i ? NK.chuyen.map(x => x.i === c.i ? moi : x) : [...NK.chuyen, moi];
     if (!luuNK()) return $('.bao', f).textContent = 'Trình duyệt không cho lưu (có thể bạn đang ở chế độ ẩn danh).';
     localStorage.removeItem(khoa); xongChuyen(moi);
   };
-  if (c.i) $('#xoa-chuyen').onclick = e => { const b = e.target; if (!b.dataset.chac) { b.dataset.chac = 1; b.textContent = 'Bấm lần nữa để xóa hẳn'; return; } NK.chuyen = NK.chuyen.filter(x => x.i !== c.i); luuNK(); localStorage.removeItem(khoa); location.hash = '#/nhat-ky/chuyen'; };
+  if (c.i) $('#xoa-chuyen').onclick = e => { const b = e.target; if (!b.dataset.chac) { b.dataset.chac = 1; b.textContent = 'Bấm lần nữa để xóa hẳn'; return; } NK.chuyen = NK.chuyen.filter(x => x.i !== c.i); NK.xoa.push(String(c.i)); luuNK(); localStorage.removeItem(khoa); location.hash = '#/nhat-ky/chuyen'; };
 }
 
 function xongChuyen(c) {
@@ -241,7 +241,7 @@ function tapDe(d) {
 /* Dùng khi nhập bản sao: chỉ giữ các trường mình biết */
 function kiemChuyen(nk) {
   const cat = (s, n) => String(s == null ? '' : s).slice(0, n), ma = s => /^[a-z0-9-]{1,30}$/.test(s);
-  const chuyen = (Array.isArray(nk.chuyen) ? nk.chuyen : []).filter(c => c && LOAI_CHUYEN[c.loai] && Number.isFinite(c.i)).map(c => ({ i: c.i, loai: c.loai, ...Object.fromEntries(O_CHUYEN.map(([k]) => [k, cat(c[k], k === 'ten' ? 40 : 600)])) }));
+  const chuyen = (Array.isArray(nk.chuyen) ? nk.chuyen : []).filter(c => c && LOAI_CHUYEN[c.loai] && Number.isFinite(c.i)).map(c => ({ i: c.i, loai: c.loai, ...Object.fromEntries(O_CHUYEN.map(([k]) => [k, cat(c[k], k === 'ten' ? 40 : 600)])), ...(Number.isFinite(c.luc) ? { luc: c.luc } : {}) }));
   const de = (Array.isArray(nk.de) ? nk.de : []).filter(x => x && ma(x.i) && x.t).map(x => ({ i: x.i, t: cat(x.t, 500) })), noi = {};
   Object.entries(nk.noi || {}).forEach(([k, n]) => { if (ma(k) && n && /^\d{4}-\d\d-\d\d$/.test(n.d)) noi[k] = { d: n.d, s: Number(n.s) || 0, ok: !!n.ok }; });
   return { chuyen, de, noi };

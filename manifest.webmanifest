@@ -1,0 +1,22 @@
+{
+  "id": "/ielts-tips/",
+  "name": "Sổ tay mẹo IELTS",
+  "short_name": "Mẹo IELTS",
+  "description": "Note, bài luyện và nhật ký luyện đề IELTS",
+  "lang": "vi",
+  "start_url": "./#/nhat-ky",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#cfc4fa",
+  "icons": [
+    { "src": "img/app/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/app/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/app/512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Phòng làm đề", "url": "./#/nhat-ky/phong" },
+    { "name": "Ôn lỗi", "url": "./#/nhat-ky/on" },
+    { "name": "Ghi câu sai", "url": "./#/nhat-ky/ghi" }
+  ]
+}
