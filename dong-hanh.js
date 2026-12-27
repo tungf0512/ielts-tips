@@ -182,10 +182,10 @@ function baiNen(id) {
 
 /* Ô nhỏ đặt trong từng tờ note */
 const ganIelmate = b => { const d = DANG[b.id]; if (!d) return ''; const c = yeuNhat(60).find(x => x[0] === b.id);
-  return `<section class="the kem gan-im"><h3><span class="icon" aria-hidden="true">🔗</span><span class="son vang">Mang note này đi luyện đề</span></h3><p>${c ? `60 ngày qua bạn ghi ${c[1]} câu sai ở dạng này. ` : ''}${d[1] ? 'Xem thẻ nhắc 1 phút, làm đề ở ielmate, rồi quay lại ghi câu sai.' : 'ielmate chưa có đề viết thư, nên hãy dùng các bài luyện ở trên hoặc đề của bạn, rồi ghi lỗi vào nhật ký.'}</p><p class="nut-nhom"><a class="nut trang nut-lien-ket" href="#/nhat-ky/the/${b.id}">Xem thẻ nhắc</a>${moIm(b.id, 'Mở đề dạng này')}</p></section>`; };
+  return `<section class="the kem gan-im"><h3><span class="icon" aria-hidden="true">🔗</span><span class="son vang">Mang note này đi luyện đề</span></h3><p>${c ? `60 ngày qua bạn ghi ${c[1]} câu sai ở dạng này. ` : ''}${d[1] ? 'Xem thẻ nhắc 1 phút, làm đề ở ielmate, rồi quay lại ghi câu sai.' : 'ielmate chưa có đề viết thư, nên hãy dùng các bài luyện ở trên hoặc đề của bạn, rồi ghi lỗi vào nhật ký.'}</p><p class="nut-nhom"><a class="nut trang nut-lien-ket" href="#/nhat-ky/the/${b.id}">Xem thẻ nhắc</a>${moIm(b.id, 'Mở đề dạng này')}${b.id === 'speaking-part-2' ? '<a class="nut trang nut-lien-ket" href="#/nhat-ky/chuyen">Kho chuyện của bạn</a>' : ''}</p></section>`; };
 
 /* ───── Các trang ───── */
-const TAB = [['', 'Hôm nay'], ['the', 'Trước khi làm'], ['ghi', 'Ghi câu sai'], ['on', 'Ôn lỗi'], ['so-lieu', 'Tiến bộ']];
+const TAB = [['', 'Hôm nay'], ['the', 'Trước khi làm'], ['ghi', 'Ghi câu sai'], ['on', 'Ôn lỗi'], ['chuyen', 'Kho chuyện'], ['so-lieu', 'Tiến bộ']];
 function khungNK(tab, tua, phu, ruot) {
   const n = denHan().length;
   main.innerHTML = `<div class="bl nk"><nav class="tab" aria-label="Nhật ký luyện đề">${TAB.map(([k, t]) => `<a href="#/nhat-ky${k ? '/' + k : ''}"${k === tab ? ' aria-current="page"' : ''}>${t}${k === 'on' && n ? ` <b>${n}</b>` : ''}</a>`).join('')}</nav>
@@ -194,7 +194,7 @@ function khungNK(tab, tua, phu, ruot) {
 const chonDang = (ten, chon, kn) => `<select name="${ten}"><option value="">Chọn dạng</option>${Object.keys(KN).filter(k => !kn || k === kn).map(k => `<optgroup label="${KN[k][0]}">${Object.keys(DANG).filter(id => id.startsWith(k)).map(id => `<option value="${id}"${id === chon ? ' selected' : ''}>${DANG[id][0]}</option>`).join('')}</optgroup>`).join('')}</select>`;
 
 function trangNhatKy(k = '', id = '') {
-  ({ the: () => nkThe(id), ghi: () => nkGhi(id), on: nkOn, 'so-lieu': nkSoLieu }[k] || nkHomNay)();
+  ({ the: () => nkThe(id), ghi: () => nkGhi(id), on: nkOn, chuyen: () => nkChuyen(id), 'so-lieu': nkSoLieu }[k] || nkHomNay)();
 }
 
 function nkHomNay() {
@@ -230,7 +230,7 @@ function nkThe(id) {
   ${loi.length ? `<section class="the hong-nen"><h3><span class="icon" aria-hidden="true">⚠️</span><span class="son hong">Lỗi quen của bạn ở dạng này</span></h3><ul class="loi-quen">${loi.slice(0, 3).map(x => { const [l, s] = layLy(id, x[1]); return `<li><b>${l}</b> (${x[2].n} câu). ${s}${x[2].ghi[0] ? `<br><i>Bạn từng ghi: ${sach(x[2].ghi[0])}</i>` : ''}</li>`; }).join('')}</ul></section>` : ''}
   <section class="the tu-cham"><h3><span class="icon" aria-hidden="true">📌</span><span class="son ${n.mau}">${d[0]}</span></h3>${n.giua.buoc.map((b, i) => `<label><input type="checkbox"><span><b>${b.t}.</b> ${d[2][i][1]}</span></label>`).join('')}</section>
   <p class="nut-nhom">${moIm(id, 'Mở đề ở ielmate')}<a class="nut trang nut-lien-ket" href="#/nhat-ky/ghi/${id}">Làm xong, ghi câu sai</a></p>
-  <p><a href="#/${id}">Đọc lại cả note ${n.ten}</a></p>`);
+  <p><a href="#/${id}">Đọc lại cả note ${n.ten}</a>${id === 'speaking-part-2' ? ' hoặc <a href="#/nhat-ky/chuyen">mở kho chuyện</a>' : ''}</p>`);
   $('[name=dang]').onchange = e => { if (e.target.value) location.hash = '#/nhat-ky/the/' + e.target.value; };
 }
 
@@ -329,7 +329,7 @@ function nkSoLieu() {
     let x; try { x = kiemBanSao(JSON.parse(await t.text())); } catch { x = null; }
     e.target.value = '';
     if (!x) return bao('File này không phải bản sao nhật ký.');
-    if (NK.phien.length && !confirm(`Bản sao có ${x.nk.phien.length} buổi. Nhập vào sẽ thay ${NK.phien.length} buổi đang có trên máy này. Tiếp tục?`)) return;
+    if ((NK.phien.length || NK.chuyen.length || NK.de.length) && !confirm(`Bản sao có ${x.nk.phien.length} buổi và ${x.nk.chuyen.length} chuyện. Nhập vào sẽ thay ${NK.phien.length} buổi và ${NK.chuyen.length} chuyện đang có trên máy này. Tiếp tục?`)) return;
     NK = x.nk; daLam = x.luyen; thuoc = new Set(x.thuoc); luuNK(); luuLuyen(); luu(); nkSoLieu(); bao('Đã nhập bản sao.');
   };
 }
@@ -342,5 +342,5 @@ function kiemBanSao(x) {
   Object.entries(x.nk.loi || {}).forEach(([k, c]) => { if (hop(...tachKhoa(k)) && so(c.n) && la(c.han)) loi[k] = { n: c.n, bac: so(c.bac) || 0, han: c.han, de: String(c.de || '').slice(0, 80), ghi: (c.ghi || []).slice(0, 3).map(g => String(g).slice(0, 160)), ...(c.xong ? { xong: true } : {}) }; });
   const luyen = {};
   Object.entries(x.luyen || {}).forEach(([k, v]) => { if (Array.isArray(v) && so(v[0]) !== null && so(v[1]) !== null) luyen[k] = [v[0], v[1]]; });
-  return { nk: { phien, loi, thi: la(x.nk.thi) ? x.nk.thi : '' }, luyen, thuoc: (x.thuoc || []).filter(t => cuaNote(t)) };
+  return { nk: { ...kiemChuyen(x.nk), phien, loi, thi: la(x.nk.thi) ? x.nk.thi : '' }, luyen, thuoc: (x.thuoc || []).filter(t => cuaNote(t)) };
 }

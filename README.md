@@ -7,6 +7,7 @@
 - Khung bài luyện (chấm, đọc bài nghe, ghi âm, hướng dẫn): `luyen.js`
 - Đề và lời giải: `bai-luyen/nghe.js`, `doc.js`, `viet.js`, `noi.js` và đợt 2 trong các file `*2.js`
 - Nhật ký luyện đề (thẻ nhắc, ghi câu sai, ôn lỗi, tiến bộ, link lọc sẵn sang ielmate): `dong-hanh.js`. Dữ liệu chỉ lưu trên trình duyệt người dùng.
+- Kho chuyện Speaking Part 2 (soạn chuyện bằng từ khóa, 31 đề kèm cách bẻ lái, nói thử có ghi âm): `kho-chuyen.js`
 - Giao diện: `style.css`
 - Ảnh gốc: `img/goc/`, hình minh họa: `img/ve/`
 
