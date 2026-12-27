@@ -49,7 +49,7 @@ function trangBai(b) {
   <header class="tua">
     <img src="img/ve/${b.anh}.webp" alt="">
     <div><h1><span class="son ${b.mau}">${b.ten}</span></h1><p>${b.phu}</p></div>
-    <div class="nut-nhom"><button class="nut" id="nut-thuoc" aria-pressed="${thuoc.has(b.id)}"></button>${b.goc ? '<button class="nut trang" id="nut-anh">Xem ảnh gốc</button>' : ''}</div>
+    <div class="nut-nhom">${nutNote(b)}${b.goc ? '<button class="nut trang" id="nut-anh">Xem ảnh gốc</button>' : ''}</div>
   </header>
   <div class="ba-cot">
     <div class="cot">${b.trai.map(veThe).join('')}</div>
@@ -62,9 +62,6 @@ function trangBai(b) {
   ${b.nguon ? `<details class="nguon"><summary>Nguồn tham khảo</summary><ul>${b.nguon.map(k => `<li><a href="${NGUON[k][1]}" target="_blank" rel="noopener">${NGUON[k][0]}</a></li>`).join('')}</ul></details>` : ''}
   <nav class="ke" aria-label="Bài khác">${tr ? `<a href="#/${tr.id}">← ${tr.ten}</a>` : '<span></span>'}${sau ? `<a href="#/${sau.id}">${sau.ten} →</a>` : '<a href="#/">Về trang đầu</a>'}</nav>
   </article>`;
-  const nt = $('#nut-thuoc'), ve = () => { const c = thuoc.has(b.id); nt.setAttribute('aria-pressed', c); nt.textContent = c ? 'Đã thuộc ✓' : 'Đánh dấu đã thuộc'; };
-  ve();
-  nt.onclick = () => { thuoc.has(b.id) ? thuoc.delete(b.id) : thuoc.add(b.id); luu(); ve(); };
   if (b.goc) $('#nut-anh').onclick = () => {
     const src = `img/goc/${b.goc}.webp`, im = $('img', hop);
     im.src = src; im.alt = `Ảnh gốc: ${b.ten}`;

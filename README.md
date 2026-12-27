@@ -6,9 +6,10 @@
 - Nội dung các tờ soạn thêm, nguồn và thứ tự bài: `noi-dung-them.js`
 - Khung bài luyện (chấm, đọc bài nghe, ghi âm, hướng dẫn): `luyen.js`
 - Đề và lời giải: `bai-luyen/nghe.js`, `doc.js`, `viet.js`, `noi.js` và đợt 2 trong các file `*2.js`
-- Nhật ký luyện đề (thẻ nhắc, ghi câu sai, ôn lỗi, tiến bộ, link lọc sẵn sang ielmate): `dong-hanh.js`. Dữ liệu chỉ lưu trên trình duyệt người dùng.
+- Nhật ký luyện đề (thẻ nhắc, ghi kết quả, tiến bộ, link lọc sẵn sang ielmate): `dong-hanh.js`. Dữ liệu chỉ lưu trên trình duyệt người dùng.
 - Kho chuyện Speaking Part 2 (soạn chuyện bằng từ khóa, 31 đề kèm cách bẻ lái, nói thử có ghi âm): `kho-chuyen.js`
-- Phòng làm đề (đồng hồ chia mốc, đánh dấu câu phân vân, điền sẵn form ghi câu sai): `phong-de.js`
+- Phòng làm đề (đồng hồ chia mốc, đánh dấu câu phân vân, điền sẵn form ghi kết quả): `phong-de.js`
+- Ôn 10 phút, khuôn thẻ và lịch ôn giãn cách: `on-tap.js`. Các sổ (câu sai, paraphrase, câu sửa Writing, nhớ lại note): `cac-so.js`. Cặp paraphrase có sẵn: `cap-paraphrase.js`
 - Bản sao, gộp dữ liệu hai máy, nhắc sao lưu, cài như app: `sao-luu.js`. Chạy khi mất mạng: `sw.js`, `manifest.webmanifest`
 - Giao diện: `style.css`
 - Đóng gói phiên bản: `cong-cu/dong-goi.js`. Kiểm tra tự động: `kiem-tra/chay.js`
@@ -16,7 +17,7 @@
 
 Xem thử trên máy: `python3 -m http.server` rồi mở http://localhost:8000
 
-Trang web chạy từ nhánh `gh-pages`. Trước khi commit, chạy hai lệnh này. Lệnh đầu ghi mã phiên bản vào `index.html` và `sw.js` để máy người xem tự lấy bản mới, lệnh sau kiểm tra cả trang trong Chrome ẩn (dưới nửa phút, cần Node 22 trở lên và Google Chrome):
+Trang web chạy từ nhánh `gh-pages`. Trước khi commit, chạy hai lệnh này. Lệnh đầu ghi mã phiên bản vào `index.html` và `sw.js` để máy người xem tự lấy bản mới, lệnh sau kiểm tra cả trang trong Chrome ẩn (khoảng 20 giây, cần Node 22 trở lên và Google Chrome):
 
 ```bash
 node cong-cu/dong-goi.js

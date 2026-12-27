@@ -16,7 +16,7 @@
   ],
   "shortcuts": [
     { "name": "Phòng làm đề", "url": "./#/nhat-ky/phong" },
-    { "name": "Ôn lỗi", "url": "./#/nhat-ky/on" },
-    { "name": "Ghi câu sai", "url": "./#/nhat-ky/ghi" }
+    { "name": "Ôn 10 phút", "url": "./#/nhat-ky/on/10" },
+    { "name": "Ghi kết quả", "url": "./#/nhat-ky/ghi" }
   ]
 }

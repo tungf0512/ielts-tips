@@ -180,9 +180,10 @@ function traKetQua(x, n, f, giay) {
     diem += d; tong += m; if (!trong(v)) lam = true; if (d < m) sai[c.b - 1] = (sai[c.b - 1] || 0) + 1; li.classList.add(d === m ? 'ok' : 'hong-cau');
     li.querySelectorAll('input,select').forEach(k => k.disabled = true);
     const loi = d < m && c.k === 'dien' ? nhacLoi(x, c, v) : d < m && trong(v) ? 'Bạn bỏ trống câu này.' : '';
-    ph.innerHTML = `<p><b>${d === m ? 'Đúng.' : m > 1 && d ? `Được ${d}/${m}.` : 'Chưa đúng.'}</b> Đáp án: <b lang="en">${a}</b>${loi ? `. ${loi}` : ''}</p>${c.dc && !x.hinhThay ? `<p class="dc" lang="en">“${[].concat(c.dc).map(dep).join('” … “')}”</p>` : ''}<p>${chipBuoc(n, c.b)} ${c.g}</p>`;
+    ph.innerHTML = `<p><b>${d === m ? 'Đúng.' : m > 1 && d ? `Được ${d}/${m}.` : 'Chưa đúng.'}</b> Đáp án: <b lang="en">${a}</b>${loi ? `. ${loi}` : ''}</p>${c.dc && !x.hinhThay ? `<p class="dc" lang="en">“${[].concat(c.dc).map(dep).join('” … “')}”</p>` : ''}<p>${chipBuoc(n, c.b)} ${c.g}</p>${d < m && luuDuoc(x, c, i) ? `<p><button type="button" class="nut-chu" data-luu="${i}">Lưu vào Sổ câu sai để làm lại</button></p>` : ''}`;
     ph.hidden = false;
   });
+  ganLuuCau(x, f);
   if (tong) { const cu = daLam[x.id]; if (!cu || cu[0] <= diem) daLam[x.id] = [diem, tong]; } else daLam[x.id] = [1, 0];
   luuLuyen();
   const hoanTac = lam && ghiLoiLuyen(x, sai); // bỏ trống hết là chỉ muốn xem đáp án, không tính lỗi
@@ -190,13 +191,13 @@ function traKetQua(x, n, f, giay) {
   if (x.nghe) mayNghe.mo();
   const tl = tong ? diem / tong : 0;
   $('#sau').innerHTML = `${tong ? `<section class="diem-so"><p class="to">${diem}/${tong}</p><p>${tl === 1 ? 'Đúng hết! Xem hướng dẫn để chắc là đúng nhờ cách làm chứ không phải may.' : tl >= .7 ? 'Ổn đó. Xem lại mấy câu sai coi mình vướng ở bước nào.' : 'Không sao, bài luyện là để sai. Đọc phần áp dụng bên dưới rồi làm lại.'} Bạn làm trong ${phutGiay(giay)}, mức gợi ý là ${x.phut} phút.</p></section>` : ''}
-  ${hoanTac ? `<section class="the kem vao-so"><h3><span class="icon" aria-hidden="true">🔁</span><span class="son hong">Đã thêm ${Object.keys(sai).length} chỗ vướng vào Ôn lỗi</span></h3><ul class="loi-quen">${Object.entries(sai).map(([l, s]) => `<li><b>${layLy(x.bai, l)[0]}</b> (${s} câu)</li>`).join('')}</ul><p>Ngày mai các thẻ này sẽ quay lại trong Nhật ký.</p><p class="nut-nhom"><button type="button" class="nut trang" id="bo-ghi">Đừng ghi, mình bấm nhầm</button></p></section>` : ''}
+  ${hoanTac ? `<section class="the kem vao-so"><h3><span class="icon" aria-hidden="true">🔁</span><span class="son hong">Đã thêm ${Object.keys(sai).length} chỗ vướng vào sổ lỗi</span></h3><ul class="loi-quen">${Object.entries(sai).map(([l, s]) => `<li><b>${layLy(x.bai, l)[0]}</b> (${s} câu)</li>`).join('')}</ul><p>Ngày mai các thẻ này sẽ quay lại trong Ôn 10 phút.</p><p class="nut-nhom"><button type="button" class="nut trang" id="bo-ghi">Đừng ghi, mình bấm nhầm</button></p></section>` : ''}
   ${x.viet ? khungViet.soat(x) : ''}
   ${huongDan(x, n)}${baiMau(x)}
   ${x.nghe ? `<section class="the loi-doc"><h3><span class="icon" aria-hidden="true">📜</span><span class="son xanh">Lời bài nghe</span></h3><p class="ghi-chu">Phần tô vàng là chỗ chứa đáp án. Bấm vào một câu để nghe lại từ đó.</p><ol>${x.nghe.map(([ai, t], i) => `<li><button type="button" data-d="${i}" aria-label="Nghe từ câu ${i + 1}">▶</button><p lang="en">${Object.keys(x.vai).length > 1 ? `<b>${ai}:</b> ` : ''}${toBangChung(x, t)}</p></li>`).join('')}</ol></section>` : ''}
   ${tuCham(x)}<div class="nut-nhom giua-nut"><button class="nut trang" id="lam-lai">Làm lại bài này</button></div>`;
   $('#lam-lai').onclick = () => { dungLuyen(); trangLuyen(x); scrollTo(0, 0); };
-  if (hoanTac) $('#bo-ghi').onclick = () => { hoanTac(); $('.vao-so').innerHTML = '<p role="status">Đã bỏ, Ôn lỗi vẫn như trước khi làm bài này.</p>'; };
+  if (hoanTac) $('#bo-ghi').onclick = () => { hoanTac(); $('.vao-so').innerHTML = '<p role="status">Đã bỏ, sổ lỗi vẫn như trước khi làm bài này.</p>'; };
   document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => mayNghe.tu(+b.dataset.d));
   $('#sau').focus({ preventScroll: true }); $('#sau').scrollIntoView();
 }

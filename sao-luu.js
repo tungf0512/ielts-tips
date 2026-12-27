@@ -1,10 +1,10 @@
 /* Giữ dữ liệu: bản sao (tải, gửi sang máy khác, gộp), nhắc sao lưu, cài như app, tự cập nhật bản mới.
    Không có gì được gửi đi trừ khi người dùng tự bấm Gửi và tự chọn nơi nhận. */
-const BAN_DL = 2; // tăng khi đổi cấu trúc bản sao
+const BAN_DL = 3; // tăng khi đổi cấu trúc bản sao
 const KHOA_SAO = 'ielts-sao-luu', KHOA_CAI = 'ielts-an-cai';
 const docO = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } }, ghiO = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const laApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const coDuLieu = () => !!(NK.phien.length || NK.chuyen.length || NK.de.length || Object.keys(NK.loi).length);
+const coDuLieu = () => !!(NK.phien.length || NK.chuyen.length || NK.de.length || NK.cau.length || NK.pp.length || NK.sua.length || Object.keys(NK.on).length || Object.keys(NK.loi).length);
 
 /* Gọi sau mỗi lần lưu: đặt mốc tính ngày sao lưu và xin trình duyệt đừng tự dọn dữ liệu */
 let daXin = false;
@@ -42,7 +42,8 @@ function kiemBanSao(x) {
   Object.entries(x.nk.bl || {}).forEach(([id, b]) => { const y = LUYEN.find(l => l.id === id); if (!y || !b) return; const o = Object.fromEntries(Object.entries(b).filter(([l, n]) => hop(y.bai, l) && so(n) > 0)); if (Object.keys(o).length) bl[id] = o; });
   Object.entries(x.luyen || {}).forEach(([k, v]) => { if (Array.isArray(v) && so(v[0]) !== null && so(v[1]) !== null) luyen[k] = [v[0], v[1]]; });
   Object.entries(x.nhap || {}).forEach(([k, v]) => { if (Array.isArray(v) && LUYEN.some(l => l.id === k && l.viet)) nhap[k] = v.slice(0, 12).map(s => String(s || '').slice(0, 20000)); });
-  return { nk: { ...kiemChuyen(x.nk), phien, loi, bl, xoa: mang(x.nk.xoa).map(String).filter(s => /^[a-z0-9]{1,30}$/.test(s)), thi: la(x.nk.thi) ? x.nk.thi : '' }, luyen, thuoc: mang(x.thuoc).filter(t => cuaNote(t)), nhap };
+  const so3 = kiemSo(x.nk, { so, la, mang });
+  return { nk: { ...kiemChuyen(x.nk), ...so3, phien, loi, bl, xoa: mang(x.nk.xoa).map(String).filter(s => /^[a-z0-9]{1,30}$/.test(s)), thi: la(x.nk.thi) ? x.nk.thi : '' }, luyen, thuoc: mang(x.thuoc).filter(t => cuaNote(t)), nhap };
 }
 
 /* ───── Gộp hai bản nhật ký: không mất mục chỉ có ở một bên, mục đã xóa không sống lại, mục có ở cả hai thì bản sửa sau thắng ───── */
@@ -61,12 +62,30 @@ function gopNK(a, b) {
     const x = a.loi[k], y = b.loi[k], sau = !y ? x : !x ? y : (y.luc || 0) !== (x.luc || 0) ? ((y.luc || 0) > (x.luc || 0) ? y : x) : y.han < x.han ? y : x, kia = sau === x ? y : x;
     loi[k] = { ...sau, n: n[k] || 0, lt: lt[k] || 0, ghi: [...new Set([...sau.ghi, ...(kia ? kia.ghi : [])])].slice(0, 3) };
   });
-  return { phien, loi, bl, xoa, chuyen, de, noi, thi: a.thi || b.thi };
+  const cau = gop(a.cau, b.cau), pp = gop(a.pp, b.pp), sua = gop(a.sua, b.sua), on = {}, ton = new Set([...cau.map(c => 'cau|' + c.i), ...pp.map(c => 'pp|' + c.i), ...sua.map(c => 'sua|' + c.i)]);
+  // Lịch ôn: lần ôn sau cùng thắng, ngày gặp đầu tiên lấy ngày sớm hơn. Thẻ đã xóa thì bỏ luôn lịch
+  new Set([...Object.keys(a.on), ...Object.keys(b.on)]).forEach(k => {
+    if (!/^(note\||pp\|k)/.test(k) && !ton.has(k)) return;
+    const x = a.on[k], y = b.on[k], sau = !y ? x : !x ? y : (y.luc || 0) > (x.luc || 0) ? y : x, m = [x, y].map(c => c && c.m).filter(Boolean).sort()[0];
+    on[k] = { ...sau, ...(m ? { m } : {}) };
+  });
+  return { phien, loi, bl, xoa, chuyen, de, noi, cau, pp, sua, on, tatKho: a.tatKho, thi: a.thi || b.thi };
+}
+/* Phần các sổ ôn trong bản sao, cũng chỉ nhận trường mình biết */
+function kiemSo(nk, { so, la, mang }) {
+  const chu = (v, n) => String(v == null ? '' : v).slice(0, n), goc = c => ({ i: c.i, d: la(c.d) ? c.d : ngay(), luc: so(c.luc) || 0 }), loc = (ds, ok) => mang(ds).filter(c => c && so(c.i) && ok(c));
+  const cau = loc(nk.cau, c => c.q && c.dung).map(c => ({ ...goc(c), ...(/^[a-z0-9-]+:\d+$/.test(c.nguon) ? { nguon: c.nguon } : {}), dang: DANG[c.dang] ? c.dang : '', q: chu(c.q, 1500), doan: chu(c.doan, 3000), chon: chu(c.chon, 200), dung: chu(c.dung, 200), lua: chu(c.lua, 300) }));
+  const pp = loc(nk.pp, c => c.a && c.b).map(c => ({ ...goc(c), a: chu(c.a, 200), b: chu(c.b, 200) }));
+  const sua = loc(nk.sua, c => c.goc && c.moi).map(c => ({ ...goc(c), bai: chu(c.bai, 80), goc: chu(c.goc, 1200), moi: chu(c.moi, 1200), kieu: mang(c.kieu).filter(k => Object.hasOwn(KIEU_SUA, k)) }));
+  const co = new Set([...cau.map(c => 'cau|' + c.i), ...pp.map(c => 'pp|' + c.i), ...sua.map(c => 'sua|' + c.i), ...KHO_PP.map(c => 'pp|' + c.id), ...BAI.map(b => 'note|' + b.id)]), on = {};
+  Object.entries(nk.on || {}).forEach(([k, c]) => { if (co.has(k) && c && la(c.han)) on[k] = { bac: Math.min(KHOANG.length, Math.max(0, so(c.bac) || 0)), han: c.han, q: so(c.q) || 0, luc: so(c.luc) || 0, ...(la(c.m) ? { m: c.m } : {}), ...(la(c.dau) ? { dau: c.dau } : {}), ...(c.xong ? { xong: true } : {}) }; });
+  return { cau, pp, sua, on, tatKho: nk.tatKho === true };
 }
 function dungBanSao(x, gop) {
   if (gop) {
     NK = gopNK(NK, x.nk); const tl = d => d[1] ? d[0] / d[1] : 1;
     Object.entries(x.luyen).forEach(([k, v]) => { if (!daLam[k] || tl(v) > tl(daLam[k])) daLam[k] = v; }); x.thuoc.forEach(t => thuoc.add(t));
+    BAI.forEach(b => { const c = NK.on['note|' + b.id]; if (c && c.m && !c.bac) thuoc.delete(b.id); }); // lần kiểm tra sau cùng là quên
   } else { NK = x.nk; daLam = x.luyen; thuoc = new Set(x.thuoc); }
   Object.entries(x.nhap).forEach(([k, v]) => { if (!gop || !docO('ielts-nhap-' + k)) ghiO('ielts-nhap-' + k, JSON.stringify(v)); });
   const ok = luuNK(); luuLuyen(); luu(); return ok;
@@ -75,7 +94,7 @@ function dungBanSao(x, gop) {
 /* ───── Phần Bản sao trong mục Tiến bộ ───── */
 const khungBanSao = () => `<h2><span class="son la">Bản sao</span></h2><p>Dữ liệu chỉ nằm trên ${laApp ? 'app' : 'trình duyệt'} này. Muốn học trên hai máy thì gửi bản sao qua AirDrop, Zalo hoặc Drive, rồi mở trang này ở máy kia và nhập vào.</p>
   <p class="nut-nhom"><button class="nut" id="gui-nk">Gửi sang máy khác</button><button class="nut trang" id="tai-nk">Tải bản sao</button><button class="nut trang" id="nhap-nk">Nhập bản sao</button><input type="file" id="tep-nk" accept="application/json,text/plain,.json,.txt" aria-label="Chọn file bản sao" hidden></p><p class="bao" role="status"></p><div id="xem-nhap" tabindex="-1"></div>
-  <p class="ghi-chu">Bản sao gồm nhật ký, kho chuyện, điểm bài luyện, bài viết nháp và note đã thuộc. File không có mật khẩu, nên đừng gửi vào nhóm chung.</p>`;
+  <p class="ghi-chu">Bản sao gồm nhật ký, các sổ ôn, kho chuyện, điểm bài luyện, bài viết nháp và note đã thuộc. File không có mật khẩu, nên đừng gửi vào nhóm chung.</p>`;
 function ganBanSao() {
   const bao = t => { $('.nk .bao').textContent = t; };
   $('#tai-nk').onclick = () => { taiBanSao(); bao('Đã tải bản sao về máy.'); };
@@ -90,7 +109,7 @@ function ganBanSao() {
     const nap = gop => { const ok = dungBanSao(x, gop); nkSoLieu(); $('.nk .bao').textContent = !ok ? 'Trình duyệt không cho lưu, dữ liệu sẽ mất khi đóng trang.' : gop ? 'Đã gộp bản sao vào máy này.' : 'Đã nhập bản sao.'; };
     if (!coDuLieu()) return nap(false);
     const g = gopNK(NK, x.nk), them = (k, c) => g[k].filter(y => !NK[k].some(z => z.i === y.i)).length + ' ' + c;
-    o.innerHTML = `<section class="the kem"><h3><span class="icon" aria-hidden="true">📦</span><span class="son vang">Bản sao có ${x.nk.phien.length} buổi, ${x.nk.chuyen.length} chuyện</span></h3><p>So với máy này: thêm ${them('phien', 'buổi mới')}, ${them('chuyen', 'chuyện mới')}. Gộp thì hai bên đều giữ, mục nào sửa sau sẽ được dùng.</p><p class="nut-nhom"><button class="nut" id="gop-nk">Gộp vào máy này</button><button class="nut trang" id="thay-nk">Thay hết bằng bản sao</button><button class="nut trang" id="thoi-nk">Thôi</button></p></section>`;
+    o.innerHTML = `<section class="the kem"><h3><span class="icon" aria-hidden="true">📦</span><span class="son vang">Bản sao có ${x.nk.phien.length} buổi, ${x.nk.chuyen.length} chuyện</span></h3><p>So với máy này: thêm ${them('phien', 'buổi mới')}, ${them('chuyen', 'chuyện mới')}, ${['cau', 'pp', 'sua'].reduce((n, k) => n + parseInt(them(k, '')), 0)} thẻ ôn mới. Gộp thì hai bên đều giữ, mục nào sửa sau sẽ được dùng.</p><p class="nut-nhom"><button class="nut" id="gop-nk">Gộp vào máy này</button><button class="nut trang" id="thay-nk">Thay hết bằng bản sao</button><button class="nut trang" id="thoi-nk">Thôi</button></p></section>`;
     $('#gop-nk').onclick = () => nap(true); $('#thoi-nk').onclick = () => { o.innerHTML = ''; };
     $('#thay-nk').onclick = ev => { const b = ev.target; if (!b.dataset.chac) { b.dataset.chac = 1; b.textContent = `Bấm lần nữa: xóa ${NK.phien.length} buổi, ${NK.chuyen.length} chuyện đang có`; return; } nap(false); };
     o.focus({ preventScroll: true }); o.scrollIntoView({ block: 'nearest' });

@@ -1,4 +1,4 @@
-/* Phòng làm đề: đồng hồ chia mốc đặt cạnh ielmate, chỗ đánh dấu câu phân vân, rồi đổ sẵn vào form Ghi câu sai.
+/* Phòng làm đề: đồng hồ chia mốc đặt cạnh ielmate, chỗ đánh dấu câu phân vân, rồi đổ sẵn vào form Ghi kết quả.
    Giờ tính theo đồng hồ của máy (không đếm từng giây), nên khóa màn hình hay tải lại trang vẫn đúng. */
 const KHOA_PHONG = 'ielts-phong';
 /* [tên, số câu, [[mốc, số phút]…]]. Listening không có mốc vì băng tự dẫn giờ */
@@ -147,7 +147,7 @@ function phongChay() {
 const oSo = (p, bat, nhan, dau = new Set()) => `<div class="o-so" role="group" aria-label="Số câu">${Array.from({ length: p.so }, (_, i) => p.dau + i).map(n => `<button type="button" data-so="${n}" aria-pressed="${bat.has(n)}" aria-label="${nhan} ${n}${dau.has(n) ? ', đã đánh dấu phân vân' : ''}">${n}${dau.has(n) ? '<sup>?</sup>' : ''}</button>`).join('')}</div>`;
 const ganOSo = (bat, doi) => document.querySelectorAll('.o-so [data-so]').forEach(b => b.onclick = () => { const n = +b.dataset.so; bat.has(n) ? bat.delete(n) : bat.add(n); b.setAttribute('aria-pressed', bat.has(n)); doi(bat); });
 
-/* Trong form Ghi câu sai: bấm các câu sai, điểm tự tính */
+/* Trong form Ghi kết quả: bấm các câu sai, điểm tự tính */
 function veOSai(p, cs, doi) {
   $('#o-sai').innerHTML = `<h2><span class="son vang">Bấm vào các câu bạn sai</span></h2><p>Điểm tự tính theo đó.${p.pv.length ? ' Dấu ? là câu bạn đã phân vân.' : ''} Đúng hết thì <button type="button" class="nut-chu" id="dung-het">bấm vào đây</button>.</p>${oSo(p, cs, 'Sai câu', new Set(p.pv))}`;
   $('#o-sai .o-so').classList.add('o-sai'); ganOSo(cs, doi);
