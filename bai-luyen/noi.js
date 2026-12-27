@@ -144,5 +144,3 @@ LUYEN.push(
   rut: 'làm bài này mỗi ngày với một câu hỏi khác. Tiến bộ nằm ở khoảng cách giữa lần 1 và lần 2.',
 },
 );
-/* Xếp bài theo thứ tự các note */
-LUYEN.sort((a, b) => XEP.indexOf(a.bai) - XEP.indexOf(b.bai));

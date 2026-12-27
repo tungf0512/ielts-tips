@@ -10,6 +10,7 @@ const luuLuyen = () => { try { localStorage.setItem(KHOA_LUYEN, JSON.stringify(d
 const B = (n, x) => `<span class="cua ${['tim', 'hong', 'vang', 'xanh', 'la'][(n - 1) % 5]}">${x}<sup>${n}</sup></span>`;
 const dep = s => String(s).replace(/'/g, '’');
 const phutGiay = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const MUC = { ngan: 'bài ngắn', kho: 'khó hơn' };
 const nhanLoai = { nghe: '🎧 Nghe', doc: '📖 Đọc', viet: '✏️ Viết', noi: '🎙️ Nói' };
 
 /* ───── Hình vẽ: biểu đồ, bản đồ, sơ đồ ───── */
@@ -23,11 +24,11 @@ function truc(max, buoc, dv) {
 }
 function veDuong(t, cot, ds, max, buoc, dv = '') {
   const X = i => 80 + i * (480 / (cot.length - 1)), Y = v => 260 - v / max * 220;
-  return `<figure class="bieu-do"><figcaption lang="en">${t}</figcaption>${chuGiai(ds)}<svg viewBox="0 0 600 295" role="img" aria-label="${t}">${truc(max, buoc, dv)}${cot.map((c, i) => `<text x="${X(i)}" y="284" text-anchor="middle">${c}</text>`).join('')}${ds.map(([, v], k) => `<polyline points="${v.map((n, i) => `${X(i)},${Y(n)}`).join(' ')}" fill="none" stroke="${MAU_VE[k]}" stroke-width="4" stroke-linejoin="round"/>${v.map((n, i) => `<circle cx="${X(i)}" cy="${Y(n)}" r="6" fill="#fff" stroke="${MAU_VE[k]}" stroke-width="3"/>`).join('')}`).join('')}</svg>${bangSo(cot, ds, dv === '%' ? '%' : 'Số liệu')}</figure>`;
+  return `<figure class="bieu-do"><figcaption lang="en">${t}</figcaption>${chuGiai(ds)}<svg viewBox="-22 0 622 295" role="img" aria-label="${t}">${truc(max, buoc, dv)}${cot.map((c, i) => `<text x="${X(i)}" y="284" text-anchor="middle">${c}</text>`).join('')}${ds.map(([, v], k) => `<polyline points="${v.map((n, i) => `${X(i)},${Y(n)}`).join(' ')}" fill="none" stroke="${MAU_VE[k]}" stroke-width="4" stroke-linejoin="round"/>${v.map((n, i) => `<circle cx="${X(i)}" cy="${Y(n)}" r="6" fill="#fff" stroke="${MAU_VE[k]}" stroke-width="3"/>`).join('')}`).join('')}</svg>${bangSo(cot, ds, dv === '%' ? '%' : 'Số liệu')}</figure>`;
 }
 function veCot(t, cot, ds, max, buoc, dv = '') {
   const o = 544 / cot.length, w = Math.min(44, (o - 30) / ds.length);
-  return `<figure class="bieu-do"><figcaption lang="en">${t}</figcaption>${chuGiai(ds)}<svg viewBox="0 0 600 295" role="img" aria-label="${t}">${truc(max, buoc, dv)}${cot.map((c, i) => { const g = 46 + o * i + (o - w * ds.length) / 2; return `<text x="${46 + o * (i + .5)}" y="284" text-anchor="middle">${c}</text>${ds.map(([, v], k) => { const h = v[i] / max * 220; return `<rect x="${g + k * w + 2}" y="${260 - h}" width="${w - 4}" height="${h}" rx="5" fill="${MAU_VE[k]}"/><text x="${g + k * w + w / 2}" y="${254 - h}" text-anchor="middle" font-weight="700">${v[i]}</text>`; }).join('')}`; }).join('')}</svg>${bangSo(cot, ds, 'Số liệu')}</figure>`;
+  return `<figure class="bieu-do"><figcaption lang="en">${t}</figcaption>${chuGiai(ds)}<svg viewBox="-22 0 622 295" role="img" aria-label="${t}">${truc(max, buoc, dv)}${cot.map((c, i) => { const g = 46 + o * i + (o - w * ds.length) / 2; return `<text x="${46 + o * (i + .5)}" y="284" text-anchor="middle">${c}</text>${ds.map(([, v], k) => { const h = v[i] / max * 220; return `<rect x="${g + k * w + 2}" y="${260 - h}" width="${w - 4}" height="${h}" rx="5" fill="${MAU_VE[k]}"/><text x="${g + k * w + w / 2}" y="${254 - h}" text-anchor="middle" font-weight="700">${v[i]}</text>`; }).join('')}`; }).join('')}</svg>${bangSo(cot, ds, 'Số liệu')}</figure>`;
 }
 /* Bản đồ: ds = [x, y, rộng, cao, màu, chữ]; duong = [x1, y1, x2, y2] */
 const veBanDo = (t, ds, duong = [], them = '', cao = 420) => `<figure class="ban-do">${t ? `<figcaption>${t}</figcaption>` : ''}<svg viewBox="0 0 600 ${cao}" role="img" aria-label="Bản đồ ${t}"><rect width="600" height="${cao}" rx="18" fill="#f3fbec"/>${duong.map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#e6d9bd" stroke-width="30" stroke-linecap="round"/>`).join('')}${them}${ds.map(([x, y, w, h, m, c]) => `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="9" fill="${m}" stroke="#1c1930" stroke-width="2"/>${String(c).split('\n').map((l, i, a) => `<text x="${x}" y="${y + 6 + (i - (a.length - 1) / 2) * 18}" text-anchor="middle" font-weight="700"${l.length === 1 ? ' class="chu-cai"' : ''}>${l}</text>`).join('')}`).join('')}</svg></figure>`;
@@ -124,7 +125,7 @@ const chipBuoc = (n, b) => `<span class="chip ${MAU[(b - 1) % 5]}">Bước ${b}:
 
 /* ───── Trang danh sách ───── */
 const trangThai = x => { const d = daLam[x.id]; return d ? `<em>${d[1] ? `${d[0]}/${d[1]}` : 'Đã làm'} ✓</em>` : ''; };
-const theLuyen = x => `<li><a class="the-luyen" href="#/luyen/${x.id}"><small>${nhanLoai[x.kieu]} · ${x.phut} phút</small><strong>${x.t}</strong>${trangThai(x)}</a></li>`;
+const theLuyen = x => `<li><a class="the-luyen" href="#/luyen/${x.id}"><small>${nhanLoai[x.kieu]} · ${x.phut} phút${x.muc ? ` · ${MUC[x.muc]}` : ''}</small><strong>${x.t}</strong>${trangThai(x)}</a></li>`;
 const ganLuyen = b => { const ds = LUYEN.filter(x => x.bai === b.id); return ds.length ? `<section class="khu-luyen"><h2><span class="son la">Luyện với note này</span></h2><p>Làm xong sẽ có hướng dẫn áp dụng từng bước của note vào đúng bài đó.</p><ul class="luoi-luyen">${ds.map(theLuyen).join('')}</ul></section>` : ''; };
 function trangLuyenTap() {
   const xong = LUYEN.filter(x => daLam[x.id]).length;
@@ -168,7 +169,7 @@ function trangLuyen(x) {
   };
 }
 
-const huongDan = (x, n) => `<section class="ap-dung"><h2><span class="son vang">Áp dụng note vào bài này</span></h2><ol>${x.ap.map((t, i) => t ? `<li><span class="stt ${MAU[i % 5]}">${i + 1}</span><div><h3>${n.giua.buoc[i].t}</h3><p>${t}</p></div></li>` : '').join('')}</ol>${x.rut ? `<p class="rut"><b>Rút ra:</b> ${x.rut}</p>` : ''}<p><a href="#/${n.id}">Mở lại note ${n.ten}</a></p></section>`;
+const huongDan = (x, n) => `<section class="ap-dung"><h2><span class="son vang">Áp dụng note vào bài này</span></h2><ol>${x.ap.map((t, i) => t ? `<li><span class="stt ${MAU[i % 5]}">${i + 1}</span><div><h3>${n.giua.buoc[i].t}</h3><p>${t}</p></div></li>` : '').join('')}</ol>${x.rut ? `<p class="rut"><b>Rút ra:</b> ${x.rut}</p>` : ''}<p><a href="#/${n.id}">Mở lại note ${n.ten}</a> hoặc <a href="#/nhat-ky/the/${n.id}">mang note này đi làm đề thật</a></p></section>`;
 const tuCham = x => x.tick ? `<section class="the tu-cham"><h3><span class="icon" aria-hidden="true">✅</span><span class="son la">Tự soát</span></h3>${x.tick.map(t => `<label><input type="checkbox"><span>${t}</span></label>`).join('')}</section>` : '';
 const baiMau = x => x.mau ? `<section class="the bai-mau"><h3><span class="icon" aria-hidden="true">📝</span><span class="son xanh">${x.tMau || 'Bài mẫu, tô màu theo từng bước'}</span></h3>${x.mau}<p class="ghi-chu">Số nhỏ ở cuối câu là bước tương ứng trong note. Bài mẫu do người làm trang soạn, chưa qua giám khảo IELTS chấm. Xem cách dựng ý, đừng học thuộc.</p></section>` : '';
 
@@ -258,7 +259,7 @@ function khungNoi(o, x, n) {
   const sang = () => {
     clearInterval(dongHo); i++; if (i >= v.cau.length) return ket();
     q.hidden = false; q.innerHTML = dep(v.cau[i].de || v.cau[i].q);
-    if (v.cb) { pha.textContent = 'Chuẩn bị, chỉ ghi từ khóa'; chay.textContent = 'Nói luôn'; chay.onclick = noi; return dem(v.cb, noi); }
+    if (v.cb) { pha.textContent = v.cb < 60 ? 'Đọc đề và nghĩ ý' : 'Chuẩn bị, chỉ ghi từ khóa'; chay.textContent = 'Nói luôn'; chay.onclick = noi; return dem(v.cb, noi); }
     pha.textContent = `Câu ${i + 1}/${v.cau.length}, nghe câu hỏi`; gio.textContent = phutGiay(v.giay); chay.textContent = 'Nói luôn';
     const k = i; let da = false; const bd = () => { if (da || k !== i) return; da = true; loa.tat(); noi(); };
     chay.onclick = bd; if (loa.co) loa.doc([['G', v.cau[i].q]], { G: ['', 'f', 'GB'] }, { xong: bd }); else bd();

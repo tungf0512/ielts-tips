@@ -2,6 +2,9 @@ history.scrollRestoration = 'manual';
 const $ = (s, r = document) => r.querySelector(s);
 const main = $('#noi-dung'), hop = $('#anh-goc');
 const NHOM = [['tong-quan', 'Bắt đầu từ đây', 'tim'], ['listening', 'Listening', 'xanh'], ['reading', 'Reading', 'vang'], ['writing', 'Writing', 'hong'], ['speaking', 'Speaking', 'la']];
+/* Xếp bài luyện theo thứ tự note, trong mỗi note bài ngắn đứng đầu, bài khó đứng cuối */
+const bacMuc = x => x.muc === 'ngan' ? 0 : x.muc === 'kho' ? 2 : 1;
+LUYEN.sort((a, b) => XEP.indexOf(a.bai) - XEP.indexOf(b.bai) || bacMuc(a) - bacMuc(b));
 let dongHo; // bộ đếm giờ Speaking Part 2
 
 // Các bài đã thuộc được nhớ ngay trên máy người xem
@@ -32,7 +35,7 @@ function trangChu() {
       <h1><span class="son tim">Sổ tay</span> <span class="son vang">mẹo IELTS</span></h1>
       <p>${BAI.length} tờ note nhỏ xinh cho đủ 4 kỹ năng. Mỗi tờ là một công thức làm bài, đọc vài phút là nắm được.</p>
       <p class="tien-do"><progress max="${BAI.length}" value="${thuoc.size}" aria-label="Số bài đã thuộc"></progress> Đã thuộc ${thuoc.size}/${BAI.length} bài</p>
-      <p><a class="nut nut-lien-ket" href="#/luyen-tap">Vào luyện tập, ${LUYEN.length} bài</a></p>
+      <p class="nut-nhom"><a class="nut nut-lien-ket" href="#/luyen-tap">Vào luyện tập, ${LUYEN.length} bài</a><a class="nut trang nut-lien-ket" href="#/nhat-ky">Nhật ký luyện đề</a></p>
     </div>
     <img src="img/ve/hoc.webp" alt="Bạn nữ đeo tai nghe đang ghi chép" width="252" height="158">
   </section>
@@ -55,7 +58,7 @@ function trangBai(b) {
     <div class="cot">${b.phai.map(veThe).join('')}</div>
   </div>
   ${b.luyen || b.quiz || b.dongho ? '<section class="the luyen" id="luyen"></section>' : ''}
-  ${ganLuyen(b)}
+  ${ganLuyen(b)}${ganIelmate(b)}
   ${b.nguon ? `<details class="nguon"><summary>Nguồn tham khảo</summary><ul>${b.nguon.map(k => `<li><a href="${NGUON[k][1]}" target="_blank" rel="noopener">${NGUON[k][0]}</a></li>`).join('')}</ul></details>` : ''}
   <nav class="ke" aria-label="Bài khác">${tr ? `<a href="#/${tr.id}">← ${tr.ten}</a>` : '<span></span>'}${sau ? `<a href="#/${sau.id}">${sau.ten} →</a>` : '<a href="#/">Về trang đầu</a>'}</nav>
   </article>`;
@@ -140,14 +143,14 @@ function bamGio(o, de) {
 
 function dieuHuong(e) {
   if (location.hash === '#noi-dung') return;
-  const k = location.hash.replace(/^#\/?/, ''), b = BAI.find(x => x.id === k), l = LUYEN.find(x => 'luyen/' + x.id === k), ds = k === 'luyen-tap', n = NHOM.find(x => x[0] === k);
+  const k = location.hash.replace(/^#\/?/, ''), b = BAI.find(x => x.id === k), l = LUYEN.find(x => 'luyen/' + x.id === k), ds = k === 'luyen-tap', nk = /^nhat-ky(\/|$)/.test(k), n = NHOM.find(x => x[0] === k);
   if (hop.open) hop.close();
   clearInterval(dongHo); dungLuyen();
-  b ? trangBai(b) : l ? trangLuyen(l) : ds ? trangLuyenTap() : trangChu();
-  const ten = b ? b.ten : l ? l.t : ds ? 'Luyện tập' : '';
+  b ? trangBai(b) : l ? trangLuyen(l) : ds ? trangLuyenTap() : nk ? trangNhatKy(...k.split('/').slice(1)) : trangChu();
+  const ten = b ? b.ten : l ? l.t : ds ? 'Luyện tập' : nk ? 'Nhật ký luyện đề' : '';
   document.title = `${ten ? ten + ' | ' : ''}Sổ tay mẹo IELTS`;
   const o = b || (l && BAI.find(x => x.id === l.bai));
-  document.querySelectorAll('.dau nav a, .dau .vao-luyen').forEach(a => a.toggleAttribute('aria-current', a.hash === `#/${o ? o.nhom : n || ds ? k : '-'}` || (l && a.hash === '#/luyen-tap')));
+  document.querySelectorAll('.dau nav a, .dau .vao-luyen').forEach(a => a.toggleAttribute('aria-current', a.hash === `#/${o ? o.nhom : n || ds ? k : '-'}` || (l && a.hash === '#/luyen-tap') || (nk && a.hash === '#/nhat-ky')));
   if (n) $('#' + k).scrollIntoView(); else scrollTo(0, 0);
   if (e) main.focus({ preventScroll: true });
 }
