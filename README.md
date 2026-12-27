@@ -11,6 +11,7 @@
 - Phòng làm đề (đồng hồ chia mốc, đánh dấu câu phân vân, điền sẵn form ghi kết quả): `phong-de.js`
 - Ôn 10 phút, khuôn thẻ và lịch ôn giãn cách: `on-tap.js`. Các sổ (câu sai, paraphrase, câu sửa Writing, nhớ lại note): `cac-so.js`. Cặp paraphrase có sẵn: `cap-paraphrase.js`
 - Mục tiêu band, band ước tính (mốc từ trang chính thức của IELTS), tổng kết tuần: `muc-tieu.js`. Kế hoạch 4 tuần và file lịch: `ke-hoach.js`
+- Phòng tập 3–5 phút, khung chung và cách chọn câu: `phong-tap.js`. Nghe số và đi trên bản đồ (câu tự sinh): `tap-nghe.js`. Phản xạ Reading, 120 câu: `tap-doc.js`. Săn lỗi ngữ pháp, 60 đoạn: `san-loi.js`. Dàn ý 5 phút, 40 đề và kho ý: `dan-y.js`
 - Bản sao, gộp dữ liệu hai máy, nhắc sao lưu, cài như app: `sao-luu.js`. Chạy khi mất mạng: `sw.js`, `manifest.webmanifest`
 - Giao diện: `style.css`
 - Đóng gói phiên bản: `cong-cu/dong-goi.js`. Kiểm tra tự động: `kiem-tra/chay.js`

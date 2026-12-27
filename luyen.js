@@ -130,6 +130,7 @@ const ganLuyen = b => { const ds = LUYEN.filter(x => x.bai === b.id); return ds.
 function trangLuyenTap() {
   const xong = LUYEN.filter(x => daLam[x.id]).length;
   main.innerHTML = `<header class="tua"><img src="img/ve/viet.webp" alt=""><div><h1><span class="son la">Luyện tập</span></h1><p>${LUYEN.length} bài, chia theo từng note. Đọc note trước, làm bài sau, rồi xem hướng dẫn áp dụng.</p><p class="tien-do"><progress max="${LUYEN.length}" value="${xong}" aria-label="Số bài đã luyện"></progress> Đã làm ${xong}/${LUYEN.length} bài</p></div></header>
+  ${khuTap()}
   ${NHOM.map(([k, t, m]) => { const ds = BAI.filter(b => b.nhom === k && LUYEN.some(x => x.bai === b.id)); return ds.length ? `<section class="nhom-luyen"><h2><span class="son ${m}">${t}</span></h2>${ds.map(b => `<div class="hang-luyen"><h3><a href="#/${b.id}">${b.ten}</a></h3><ul class="luoi-luyen">${LUYEN.filter(x => x.bai === b.id).map(theLuyen).join('')}</ul></div>`).join('')}</section>` : ''; }).join('')}`;
 }
 

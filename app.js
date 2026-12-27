@@ -140,14 +140,14 @@ function bamGio(o, de) {
 
 function dieuHuong(e) {
   if (location.hash === '#noi-dung') return;
-  const k = location.hash.replace(/^#\/?/, ''), b = BAI.find(x => x.id === k), l = LUYEN.find(x => 'luyen/' + x.id === k), ds = k === 'luyen-tap', nk = /^nhat-ky(\/|$)/.test(k), n = NHOM.find(x => x[0] === k);
+  const k = location.hash.replace(/^#\/?/, ''), b = BAI.find(x => x.id === k), l = LUYEN.find(x => 'luyen/' + x.id === k), ds = k === 'luyen-tap', tap = /^tap(\/|$)/.test(k), nk = /^nhat-ky(\/|$)/.test(k), n = NHOM.find(x => x[0] === k);
   if (hop.open) hop.close();
   clearInterval(dongHo); dungLuyen();
-  b ? trangBai(b) : l ? trangLuyen(l) : ds ? trangLuyenTap() : nk ? trangNhatKy(...k.split('/').slice(1)) : trangChu();
-  const ten = b ? b.ten : l ? l.t : ds ? 'Luyện tập' : nk ? 'Nhật ký luyện đề' : '';
+  b ? trangBai(b) : l ? trangLuyen(l) : ds ? trangLuyenTap() : tap ? trangTap(...k.split('/').slice(1)) : nk ? trangNhatKy(...k.split('/').slice(1)) : trangChu();
+  const ten = b ? b.ten : l ? l.t : ds ? 'Luyện tập' : tap ? (PHONG_TAP[k.split('/')[1]] || [, k.includes('kho-y') ? 'Kho ý' : 'Phòng tập'])[1] : nk ? 'Nhật ký luyện đề' : '';
   document.title = `${ten ? ten + ' | ' : ''}Sổ tay mẹo IELTS`;
   const o = b || (l && BAI.find(x => x.id === l.bai));
-  document.querySelectorAll('.dau nav a, .dau .vao-luyen').forEach(a => a.toggleAttribute('aria-current', a.hash === `#/${o ? o.nhom : n || ds ? k : '-'}` || (l && a.hash === '#/luyen-tap') || (nk && a.hash === '#/nhat-ky')));
+  document.querySelectorAll('.dau nav a, .dau .vao-luyen').forEach(a => a.toggleAttribute('aria-current', a.hash === `#/${o ? o.nhom : n || ds ? k : '-'}` || ((l || tap) && a.hash === '#/luyen-tap') || (nk && a.hash === '#/nhat-ky')));
   if (n) $('#' + k).scrollIntoView(); else scrollTo(0, 0);
   if (e) main.focus({ preventScroll: true });
 }

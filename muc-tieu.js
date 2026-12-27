@@ -78,7 +78,7 @@ function nkMucTieu() {
 const thuCua = d => (new Date(d + 'T12:00').getDay() + 6) % 7; // 0 là thứ Hai
 const dauTuan = d => ngay(-thuCua(d), d);
 const trongKhoang = (a, b) => NK.phien.filter(p => p.d >= a && p.d <= b);
-const ngayHoc = t => { const s = new Set(trongKhoang(t, ngay(6, t)).map(p => p.d)); for (let i = 0; i < 7; i++) if (NK.ngayOn[ngay(i, t)]) s.add(ngay(i, t)); return s.size; };
+const ngayHoc = t => { const s = new Set(trongKhoang(t, ngay(6, t)).map(p => p.d)); for (let i = 0; i < 7; i++) if (NK.ngayOn[ngay(i, t)] || NK.tap.some(l => l.d === ngay(i, t))) s.add(ngay(i, t)); return s.size; };
 const canHoc = () => Math.min(3, NK.cd.ngay.length || 3);
 /* Số tuần liền học đủ số ngày. Tuần này chưa đủ thì chưa tính, nhưng cũng không làm đứt chuỗi */
 function chuoiTuan(t = dauTuan(ngay())) { let n = ngayHoc(t) >= canHoc() ? 1 : 0; for (let k = 1; k < 200 && ngayHoc(ngay(-7 * k, t)) >= canHoc(); k++) n++; return n; }
