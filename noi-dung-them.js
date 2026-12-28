@@ -1,4 +1,4 @@
-/* Các tờ note soạn thêm từ tài liệu chính thức của IELTS, British Council và IDP.
+/* Các tờ note soạn thêm từ tài liệu chính thức của IELTS, British Council và IDP, riêng reading-chua-bai gom từ chia sẻ trên Threads.
    Mỗi bài có mục `nguon` để người đọc kiểm tra lại. */
 const NGUON = {
   l: ['IELTS.org: format Listening', 'https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening'],
@@ -22,6 +22,12 @@ const NGUON = {
   idr: ['IDP: IELTS Focus Reading', 'https://info.ielts.idp.com/rs/561-EIU-022/images/IELTSFocus-AcademicReading-StudentBook.pdf'],
   vn: ['British Council Việt Nam: chuyển hẳn sang thi máy', 'https://www.britishcouncil.vn/en/about/press/all-ielts-tests-viet-nam-will-be-delivered-computer-after-29-march-2025'],
   may: ['IDP Việt Nam: thi trên máy', 'https://ielts.idp.com/vietnam/about/news-and-articles/article-get-familiar-ielts-on-computer/en-gb'],
+  /* Kinh nghiệm người học chia sẻ, không phải tài liệu chính thức */
+  th0: ['Threads @okkme4: câu hỏi và các trả lời (kinh nghiệm cá nhân)', 'https://www.threads.com/@okkme4/post/DhdGxLNE0Hh'],
+  th1: ['Threads @metro.ielts', 'https://www.threads.com/@metro.ielts/post/Dhdbh5kmCgH'],
+  th2: ['Threads @huongxukivn', 'https://www.threads.com/@huongxukivn/post/DhdLRMuElfw'],
+  th3: ['Threads @trueieltsmocktest', 'https://www.threads.com/@trueieltsmocktest/post/DheiomYGW8J'],
+  th4: ['Threads @app.lofi.study', 'https://www.threads.com/@app.lofi.study/post/DhelzTRkemh'],
 };
 
 BAI.push(
@@ -241,6 +247,30 @@ BAI.push(
     the('⭐', 'tim', 'Takeaway', ok('Tìm khu vực → đoán từ loại → tìm paraphrase → chép nguyên văn.', 'Phải tự đổi dạng từ thì có thể bạn đang tìm sai từ.')),
   ],
 },
+{
+  id: 'reading-chua-bai', nhom: 'reading', mau: 'xanh', anh: 'viet',
+  ten: 'Vắt kiệt một bài Reading', phu: 'Chữa bài sau khi làm xong, không chỉ tra từ mới',
+  tom: 'Làm xong mới là một nửa. Nửa còn lại là chữa bài.',
+  nguon: ['th0', 'th1', 'th2', 'th3', 'th4'],
+  trai: [
+    the('🤔', 'tim', 'Sao chỉ tra từ mới thì chậm?', '<p>Tra từ cho bạn biết nghĩa. Nó không cho biết <mark>vì sao bạn chọn sai</mark>, nên bài sau vẫn sai kiểu đó.</p>'),
+    the('🧩', 'hong', 'Sai vì đâu?', bang(['hong', 'Không hiểu câu', 'Câu dài, nhiều mệnh đề. Tìm chủ ngữ và động từ chính trước.'], ['vang', 'Dính bẫy', 'Thấy chữ giống đề là chọn. Đáp án thường nói cùng ý bằng chữ khác.'], ['xanh', 'Đọc lướt', 'Tìm đúng chỗ rồi nhưng bỏ sót một chữ như <span lang="en">only, some, not</span>.'], ['la', 'Hết giờ', 'Ghi lại câu nào đã ngốn giờ. Xem note <a href="#/reading-chien-thuat">Chiến thuật 60 phút</a>.'])),
+    the('📒', 'tim', 'Ghi vào đâu?', ul('Câu sai: <a href="#/nhat-ky/on/cau">Sổ câu sai</a>', 'Cặp chữ: <a href="#/nhat-ky/on/pp">Sổ paraphrase</a>', 'Lỗi của cả buổi: <a href="#/nhat-ky/ghi">Ghi kết quả</a>') + '<p>Ghi rồi thì trang tự nhắc lại trong Ôn 10 phút.</p>'),
+  ],
+  giua: { t: '6 bước chữa một bài', phu: 'Làm ngay khi còn nhớ mình đã nghĩ gì', nhan: '✨ Mẹo', buoc: [
+    { t: 'Mổ từng câu sai', y: ['Tìm đúng câu trong bài chứa đáp án.', 'Viết một dòng: mình sai vì đâu?'], vi: true, q: ['Chưa chỉ ra được câu chứa đáp án thì chưa chữa xong.'] },
+    { t: 'Chữa cả câu đoán đúng', y: ['Câu đúng nhờ đoán thì chữa y như câu sai.'], vi: true, q: ['Lúc làm bài, chấm một dấu cạnh câu mình đoán.'] },
+    { t: 'Gom cặp paraphrase', y: ['Chữ trong đề đi với chữ nào trong bài?', 'Lấy 5–10 cặp mỗi bài, chép cả câu chứ không chép từ lẻ.'], vi: true, q: ['Từ mới chỉ lấy trong câu chứa đáp án. Các từ khác bỏ qua được.'] },
+    { t: 'Dùng lại ngay', y: ['Tóm tắt một đoạn bằng tiếng Anh, dùng vài cụm vừa gom.', 'Giữ lại vài cụm hợp với bài Writing.'], vi: true, q: ['2–3 câu là đủ.'] },
+    { t: 'Làm lại bài cũ', y: ['3 ngày sau làm lại, không nhìn đáp án.', 'Còn sai thì 1–2 tuần sau làm thêm lần nữa.'], vi: true, q: ['Câu vẫn sai ở lần hai mới là chỗ yếu thật.'] },
+    { t: 'Cuối tuần gom lỗi', y: ['Bạn hay mất điểm ở dạng nào: T/F/NG, Matching hay Multiple choice?', 'Tuần sau luyện riêng dạng đó.'], vi: true, q: ['<a href="#/nhat-ky/tong-ket">Tổng kết tuần</a> đếm giúp bạn, nếu bạn có ghi kết quả.'] },
+  ] },
+  phai: [
+    the('🔬', 'tim', 'Ví dụ: mổ một câu', bang(['xanh', 'Bài đọc', en('Although early trials went well, the device was never sold outside Japan.')], ['vang', 'Đề', en('The device was available in several countries.')], ['hong', 'Bạn chọn', 'NOT GIVEN'], ['la', 'Đáp án', 'FALSE']) + '<p><b>Sai vì:</b> không thấy chữ <span lang="en">countries</span> trong bài nên tưởng bài không nhắc tới.</p><p><b>Cặp cần ghi:</b> ' + en('available') + ' ↔ ' + en('sold') + '. Còn ' + en('never outside Japan') + ' nói ngược lại ' + en('several countries') + '.</p>'),
+    the('❗', 'hong', 'Đừng làm', khong('Chép hết từ mới trong bài.', 'Đọc lời giải, gật đầu rồi sang bài khác.', 'Làm thêm đề mới khi bài cũ chưa chữa.'), 'hong-nhat'),
+    the('⭐', 'tim', 'Takeaway', ok('Một bài chữa kỹ đáng hơn vài bài làm rồi bỏ.', 'Thấy nhiều việc quá thì tối nay chữa kỹ đúng 1 passage.')),
+  ],
+},
 
 /* ───────────── WRITING ───────────── */
 {
@@ -454,7 +484,7 @@ BAI.push(
 /* Thứ tự hiện trên trang và khi bấm bài trước / bài sau */
 const XEP = ['toan-canh',
   'listening-section-1', 'listening-section-2', 'listening-section-3', 'listening-section-4', 'listening-map', 'listening-multiple-choice-matching', 'listening-dien-tu',
-  'reading-chien-thuat', 'reading-matching-headings', 'reading-true-false-not-given', 'reading-matching-information', 'reading-multiple-choice-sentence-endings', 'reading-dien-tu',
+  'reading-chien-thuat', 'reading-matching-headings', 'reading-true-false-not-given', 'reading-matching-information', 'reading-multiple-choice-sentence-endings', 'reading-dien-tu', 'reading-chua-bai',
   'writing-task-1-bieu-do', 'writing-task-1-map', 'writing-task-1-process', 'writing-task-1-letter', 'writing-task-2-dang-de', 'writing-task-2-inversion', 'writing-tieu-chi',
   'speaking-part-1', 'speaking-part-2', 'speaking-part-3', 'speaking-tieu-chi'];
 BAI.sort((a, b) => XEP.indexOf(a.id) - XEP.indexOf(b.id));

@@ -328,7 +328,7 @@ function nkXong(p) {
 }
 
 /* Mời giữ lại vài câu của buổi vừa làm, vì lúc này đáp án còn mở trước mặt */
-const giuCau = p => p.kn === 'speaking' ? '' : `<section class="the kem"><h3><span class="icon" aria-hidden="true">📎</span><span class="son tim">Giữ lại vài câu đáng nhất</span></h3><p>${p.kn === 'writing' ? 'Chọn 3 câu đã được sửa. Vài hôm sau bạn tự sửa lại câu gốc.' : 'Chọn 2–3 câu sai để hôm khác làm lại, và cặp chữ đã đánh lừa bạn.'}</p><p class="nut-nhom">${p.kn === 'writing' ? '<a class="nut trang nut-lien-ket" href="#/nhat-ky/on/sua">Lưu câu đã sửa</a>' : `<a class="nut trang nut-lien-ket" href="#/nhat-ky/on/cau${p.loi[0] ? '/' + p.loi[0][0] : ''}">Lưu câu sai</a><a class="nut trang nut-lien-ket" href="#/nhat-ky/on/pp">Thêm cặp paraphrase</a>`}</p></section>`;
+const giuCau = p => p.kn === 'speaking' ? '' : `<section class="the kem"><h3><span class="icon" aria-hidden="true">📎</span><span class="son tim">Giữ lại vài câu đáng nhất</span></h3><p>${p.kn === 'writing' ? 'Chọn 3 câu đã được sửa. Vài hôm sau bạn tự sửa lại câu gốc.' : 'Chọn 2–3 câu sai để hôm khác làm lại, và cặp chữ đã đánh lừa bạn.'}${p.kn === 'reading' ? ' Muốn chữa kỹ cả bài thì theo <a href="#/reading-chua-bai">6 bước này</a>.' : ''}</p><p class="nut-nhom">${p.kn === 'writing' ? '<a class="nut trang nut-lien-ket" href="#/nhat-ky/on/sua">Lưu câu đã sửa</a>' : `<a class="nut trang nut-lien-ket" href="#/nhat-ky/on/cau${p.loi[0] ? '/' + p.loi[0][0] : ''}">Lưu câu sai</a><a class="nut trang nut-lien-ket" href="#/nhat-ky/on/pp">Thêm cặp paraphrase</a>`}</p></section>`;
 
 function nkSoLieu() {
   const ds = [...NK.phien].sort((a, b) => a.i - b.i), tb = p => p.tong ? Math.round(p.dung / p.tong * 100) : p.band ? p.band.reduce((a, b) => a + b) / 4 : null;
