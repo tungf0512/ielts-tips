@@ -118,7 +118,7 @@ function cham(x, c, v) { // trả [điểm, tối đa, đáp án dạng chữ]
 /* Tô bằng chứng trong transcript / bài đọc */
 function toBangChung(x, chu) {
   const nhom = new Map();
-  x.cau.forEach((c, i) => c.dc && [].concat(c.dc).forEach(d => nhom.set(dep(d), [...(nhom.get(dep(d)) || []), i + 1])));
+  (x.cau || []).forEach((c, i) => c.dc && [].concat(c.dc).forEach(d => nhom.set(dep(d), [...(nhom.get(dep(d)) || []), i + 1])));
   let t = dep(chu);
   [...nhom].sort((a, b) => b[0].length - a[0].length).forEach(([d, so]) => { t = t.replace(d, `<mark>${d}<sup>${so.join(', ')}</sup></mark>`); });
   return t;
@@ -172,7 +172,7 @@ function trangLuyen(x) {
   };
 }
 
-const huongDan = (x, n) => `<section class="ap-dung"><h2><span class="son vang">Áp dụng note vào bài này</span></h2><ol>${x.ap.map((t, i) => t ? `<li><span class="stt ${MAU[i % 5]}">${i + 1}</span><div><h3>${n.giua.buoc[i].t}</h3><p>${t}</p></div></li>` : '').join('')}</ol>${x.rut ? `<p class="rut"><b>Rút ra:</b> ${x.rut}</p>` : ''}<p><a href="#/${n.id}">Mở lại note ${n.ten}</a> hoặc <a href="#/nhat-ky/the/${n.id}">mang note này đi làm đề thật</a></p></section>`;
+const huongDan = (x, n) => `<section class="ap-dung"><h2><span class="son vang">Áp dụng note vào bài này</span></h2><ol>${x.ap.map((t, i) => t ? `<li><span class="stt ${MAU[i % 5]}">${i + 1}</span><div><h3>${n.giua.buoc[i].t}</h3><p>${t}</p></div></li>` : '').join('')}</ol>${x.rut ? `<p class="rut"><b>Rút ra:</b> ${x.rut}</p>` : ''}<p><a href="#/${n.id}">Mở lại note ${n.ten}</a> hoặc ${DANG[n.id] ? `<a href="#/nhat-ky/the/${n.id}">mang note này đi làm đề thật</a>` : '<a href="#/nhat-ky/on/cau">lưu câu sai của bạn vào sổ</a>'}</p></section>`;
 const tuCham = x => x.tick ? `<section class="the tu-cham"><h3><span class="icon" aria-hidden="true">✅</span><span class="son la">Tự soát</span></h3>${x.tick.map(t => `<label><input type="checkbox"><span>${t}</span></label>`).join('')}</section>` : '';
 const baiMau = x => x.mau ? `<section class="the bai-mau"><h3><span class="icon" aria-hidden="true">📝</span><span class="son xanh">${x.tMau || 'Bài mẫu, tô màu theo từng bước'}</span></h3>${x.mau}<p class="ghi-chu">Số nhỏ ở cuối câu là bước tương ứng trong note. Bài mẫu do người làm trang soạn, chưa qua giám khảo IELTS chấm. Xem cách dựng ý, đừng học thuộc.</p></section>` : '';
 

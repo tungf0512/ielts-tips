@@ -1,6 +1,6 @@
 # Sổ tay mẹo IELTS
 
-26 tờ note tổng hợp mẹo làm bài IELTS đủ 4 kỹ năng, kèm 120 bài luyện tập có hướng dẫn áp dụng từng bước của note, và nhật ký luyện đề để ghi lỗi sai, ôn lại giãn cách.
+26 tờ note tổng hợp mẹo làm bài IELTS đủ 4 kỹ năng, kèm 125 bài luyện tập có hướng dẫn áp dụng từng bước của note, và nhật ký luyện đề để ghi lỗi sai, ôn lại giãn cách.
 
 - Nội dung 7 tờ từ ảnh gốc: `noi-dung.js`
 - Nội dung các tờ soạn thêm, nguồn và thứ tự bài: `noi-dung-them.js`

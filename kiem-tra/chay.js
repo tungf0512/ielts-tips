@@ -41,7 +41,10 @@ if (!phan.length) { // chạy cả bốn nhóm cùng lúc, mỗi nhóm một Chr
     let r; await co(390); await mo();
     if (lam(1)) { console.log('1. Dữ liệu bài');
     dung('mỗi note có chỗ trong thứ tự, có nguồn đọc được, liên kết tới note khác đều có thật', !(await chay(`() => BAI.filter(b => !XEP.includes(b.id) || (b.nguon || []).some(k => !NGUON[k]) || [...JSON.stringify(b).matchAll(/#\\/([a-z0-9-]+)(?=[^a-z0-9\\/-])/g)].some(m => !BAI.some(x => x.id === m[1]))).map(b => b.id).concat(XEP.filter(k => !BAI.some(b => b.id === k)))`)).length);
-    dung('mỗi dạng có đủ số bước và mỗi câu gắn đúng bước', !(await chay(`() => BAI.filter(b => DANG[b.id] && DANG[b.id][2].length !== b.giua.buoc.length).map(b => b.id).concat(LUYEN.filter(x => !DANG[x.bai] || (x.cau || []).some(c => !DANG[x.bai][2][c.b - 1])).map(x => x.id))`)).length);
+    dung('mỗi dạng có đủ số bước và mỗi câu gắn đúng bước', !(await chay(`() => BAI.filter(b => DANG[b.id] && DANG[b.id][2].length !== b.giua.buoc.length).map(b => b.id).concat(LUYEN.filter(x => { const n = BAI.find(b => b.id === x.bai); return !n || x.ap.length > n.giua.buoc.length || (x.cau || []).some(c => !n.giua.buoc[c.b - 1]); }).map(x => x.id))`)).length);
+
+    dung('bằng chứng của từng câu có thật trong bài đọc', !(await chay(`() => LUYEN.filter(x => x.doan).flatMap(x => (x.cau || []).flatMap((c, i) => [].concat(c.dc || []).filter(d => !x.doan.some(p => dep(p[1]).includes(dep(d)))).map(d => [x.id, i + 1, d])))`)).length);
+    dung('note không phải dạng đề thì không ghi Sổ lỗi, không mời lưu câu', await chay(`() => { const x = LUYEN.filter(y => !DANG[y.bai]); return x.length === 5 && x.every(y => ghiLoiLuyen(y, { 0: 1 }) === null && (y.cau || []).every((c, i) => !luuDuoc(y, c, i))); }`));
 
     } if (lam(2)) { console.log('2. Tự giải mọi bài luyện ở 390px');
     const r2 = await chay(`async () => { const w = ms => new Promise(r => setTimeout(r, ms)), out = [];
@@ -49,10 +52,11 @@ if (!phan.length) { // chạy cả bốn nhóm cùng lúc, mỗi nhóm một Chr
         (x.cau || []).forEach((c, i) => { if (c.k === 'dien' || c.k === 'ghep') f.elements['c' + i].value = [].concat(c.a)[0]; else [].concat(c.a).forEach(k => f.querySelector('[name=c' + i + '][value="' + k + '"]').checked = true); });
         const tran = () => rongQua(390).length; if (tran()) out.push([x.id, 'tràn']);
         if (x.noi) continue; f.requestSubmit(); if (!f.dataset.xong) f.requestSubmit(); await w(20);
+        if (!$('.ap-dung')) out.push([x.id, 'nộp xong không có hướng dẫn']);
         const s = $('.to'), t = (x.cau || []).reduce((n, c) => n + (c.k === 'nhieu' ? c.a.length : 1), 0);
         if (t && (!s || s.textContent !== t + '/' + t)) out.push([x.id, 'điểm', s && s.textContent]); if (tran()) out.push([x.id, 'tràn sau khi nộp']);
         if (/undefined|NaN|\\[object/.test(main.textContent)) out.push([x.id, 'chữ lỗi']); if ($('.vao-so')) out.push([x.id, 'đúng hết mà vẫn ghi lỗi']); }
-      return out; }`); dung('120 bài', !r2.length, r2);
+      return out; }`); dung('125 bài', !r2.length, r2);
     dung('đúng hết thì Sổ lỗi trống', await chay('() => !Object.keys(NK.loi).length'));
 
     } if (lam(3)) { console.log('3. Câu sai trong bài luyện vào Sổ lỗi'); await xoaDL(); await mo();
